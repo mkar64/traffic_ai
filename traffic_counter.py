@@ -27,7 +27,7 @@ from ultralytics import YOLO
 # ==========================================
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-USE_CAMERA = False              # اضبط على True لتشغيل الكاميرا المباشرة، أو False لقراءة ملف فيديو
+USE_CAMERA = True             # اضبط على True لتشغيل الكاميرا المباشرة، أو False لقراءة ملف فيديو
 VIDEO_PATH = "traffic.mp4"         # مسار ملف الفيديو المسجل
 CAMERA_INDEX = 0                  # رقم منفذ الكاميرا
 MODEL_PATH = "yolo11n_ncnn_model"    # مسار مجلد نموذج NCNN

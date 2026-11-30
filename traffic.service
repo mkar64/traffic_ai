@@ -1,0 +1,15 @@
+[Unit]
+Description=Smart Traffic Controller
+After=network.target
+
+[Service]
+# ← غيّر هذا المسار لمسار المشروع على الـ RPi
+WorkingDirectory=/home/pi/traffic_ai
+ExecStart=/home/pi/traffic_ai/venv/bin/python traffic_controller_v2.py --camera 0 --web
+Restart=always
+RestartSec=5
+User=pi
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
