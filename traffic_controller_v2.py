@@ -157,6 +157,7 @@ class IntersectionController:
     PHASES = [
         {"id": "A", "green": ["N", "S"], "red": ["E", "W"]},
         {"id": "B", "green": ["E", "W"], "red": ["N", "S"]},
+        
     ]
 
     def __init__(self, intersection_id: str = "INT_1"):
@@ -402,7 +403,7 @@ def main():
     parser = argparse.ArgumentParser(description="Smart Traffic Controller v2")
     parser.add_argument("--camera",   type=int,   default=0,      help="رقم الكاميرا المتصلة (0, 1, 2...)")
     parser.add_argument("--video",    type=str,   default="",     help="مسار ملف فيديو اختباري")
-    parser.add_argument("--model",    type=str,   default="yolov8n_visdrone_ncnn_model", help="مسار نموذج NCNN")
+    parser.add_argument("--model",    type=str,   default="yolov8n_visdrone_fp16_ncnn_model", help="مسار نموذج NCNN")
     parser.add_argument("--serial",   type=str,   default="",     help="منفذ التواصل مع ESP32 مثل /dev/ttyUSB0")
     parser.add_argument("--baud",     type=int,   default=115200, help="سرعة الـ Serial")
     parser.add_argument("--web",      action="store_true",        help="تشغيل خادم الويب")
@@ -418,15 +419,10 @@ def main():
     print("=" * 60)
 
     # 1. تحميل نموذج الذكاء الاصطناعي
-    model_path = os.path.join(BASE_DIR, args.model)
+    model_path = os.path.join(BASE_DIR, args.model) if not os.path.isabs(args.model) else args.model
     if not os.path.exists(model_path):
-        fallback_model = os.path.join(BASE_DIR, "yolo11n_ncnn_model")
-        if os.path.exists(fallback_model):
-            print(f"ℹ️  استخدام النموذج الاحتياطي: {fallback_model}")
-            model_path = fallback_model
-        else:
-            print(f"❌ لم يتم العثور على النموذج: {model_path}")
-            sys.exit(1)
+        print(f"❌ لم يتم العثور على النموذج: {model_path}")
+        sys.exit(1)
 
     print(f"🔄 جاري تحميل النموذج: {model_path}...")
     model = YOLO(model_path, task="detect")
@@ -533,3 +529,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    

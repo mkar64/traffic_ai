@@ -40,7 +40,7 @@ traffic_ai/
 │
 ├── traffic_counter.py          # الإصدار الأول (MVP ثنائي الاتجاه / Dual-Zone)
 ├── web_simulator.py            # سيرفر محاكي الويب الكرتوني (Port 8080)
-├── yolo11n_ncnn_model/         # نموذج YOLO11n بصيغة NCNN السريعة
+├── yolov8n_visdrone_fp16_ncnn_model/ # نموذج YOLOv8n VisDrone المكمم (FP16 NCNN)
 │   ├── model.ncnn.bin
 │   ├── model.ncnn.param
 │   └── metadata.yaml

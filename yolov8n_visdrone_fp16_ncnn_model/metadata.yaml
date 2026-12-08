@@ -1,6 +1,6 @@
-description: Ultralytics YOLOv8n_visdrone model trained on /usr/local/lib/python3.9/dist-packages/ultralytics/datasets/VisDrone.yaml
+description: Ultralytics YOLOv8n_visdrone_fp16 model trained on /usr/local/lib/python3.9/dist-packages/ultralytics/datasets/VisDrone.yaml
 author: Ultralytics
-date: "2026-12-01T00:21:24.389322+02:00"
+date: "2026-12-07T15:53:32.484921+02:00"
 version: "8.4.216"
 license: AGPL-3.0 License (https://ultralytics.com/license)
 docs: https://docs.ultralytics.com
@@ -23,6 +23,6 @@ names:
   8: bus
   9: motor
 args:
-  quantize: null
+  quantize: 16
 channels: 3
 end2end: false
