@@ -247,153 +247,32 @@ class IntersectionController:
 # =====================================================================
 def detect_zones(frame, model, splitter: ZoneSplitter) -> dict:
     """
-    استخراج المركبات من كل منطقة عبر نموذج YOLO.
-    يتعرف تلقائياً على أصناف المركبات سواء كان النموذج COCO أو VisDrone المخصص للكاميرات العلوية.
+    تشغيل نموذج YOLO مرة واحدة على الإطار كاملاً، ثم تحديد المنطقة (N/S/E/W)
+    التي يقع بداخلها مركز كل مركبة بناءً على إحداثيات zone_config.json.
     """
-    zones = splitter.split(frame)
-    counts = {}
+    counts = {name: 0 for name in splitter.rois}
 
     model_names = model.names if hasattr(model, 'names') else {}
-    target_classes = []
     vehicle_keywords = {'car', 'bus', 'truck', 'van', 'motor', 'motorcycle', 'vehicle'}
+    target_classes = [
+        cls_id for cls_id, name in model_names.items()
+        if any(vk in name.lower() for vk in vehicle_keywords)
+    ] or list(TARGET_CLASSES.keys())
 
-    for cls_id, name in model_names.items():
-        if any(vk in name.lower() for vk in vehicle_keywords):
-            target_classes.append(cls_id)
+    results = model(frame, imgsz=IMGSZ, conf=0.15, verbose=False, classes=target_classes)
+    boxes = results[0].boxes
+    if boxes is None or len(boxes) == 0:
+        return counts
 
-    if not target_classes:
-        target_classes = list(TARGET_CLASSES.keys())
+    for x1, y1, x2, y2 in boxes.xyxy.cpu().numpy():
+        cx = (x1 + x2) * 0.5
+        cy = (y1 + y2) * 0.5
+        for name, (zy1, zy2, zx1, zx2) in splitter.rois.items():
+            if zx1 <= cx <= zx2 and zy1 <= cy <= zy2:
+                counts[name] += 1
+                break
 
-    for name, roi in zones.items():
-        if roi.size == 0:
-            counts[name] = 0
-            continue
-        results = model(roi, imgsz=IMGSZ, conf=0.15, verbose=False, classes=target_classes)
-        boxes = results[0].boxes
-        counts[name] = len(boxes) if boxes is not None else 0
     return counts
-
-
-# =====================================================================
-# طبقة التواصل التسلسلي مع ESP32 (Hardware Serial Layer)
-# =====================================================================
-class SerialOutput:
-    """
-    إرسال بيانات الإشارات إلى متحكمات ESP32 عبر بروتوكول تسلسلي خفيف:
-      PH:A,N:G,S:G,E:R,W:R,T:12.5\n
-    """
-    SHORT = {"GREEN": "G", "YELLOW": "Y", "RED": "R"}
-
-    def __init__(self, port: str = None, baud: int = 115200):
-        self.ser = None
-        if port:
-            try:
-                import serial
-                self.ser = serial.Serial(port, baud, timeout=1)
-                print(f"✅ تم الاتصال بمنفذ Serial بنجاح: {port} @ {baud}")
-            except Exception as e:
-                print(f"⚠️  تعذر فتح منفذ Serial ({e})، سيتم الاكتفاء بالإخراج على Terminal.")
-
-    def send(self, info: dict):
-        """تجهيز وبث الأمر التسلسلي."""
-        s = info["states"]
-        line = (
-            f"PH:{info['phase']},"
-            f"N:{self.SHORT[s['N']]},"
-            f"S:{self.SHORT[s['S']]},"
-            f"E:{self.SHORT[s['E']]},"
-            f"W:{self.SHORT[s['W']]},"
-            f"T:{info['remaining']}\n"
-        )
-        if self.ser and self.ser.is_open:
-            self.ser.write(line.encode())
-
-
-# =====================================================================
-# خادم واجهة الويب التفاعلية (Flask Web Dashboard)
-# =====================================================================
-_web_state = {"data": {}}
-
-def start_web_server(port: int = 8181):
-    """تشغيل خادم الويب في خلفية النظام (Background Thread)."""
-    try:
-        from flask import Flask, jsonify, Response
-        app = Flask(__name__)
-
-        HTML = """<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <title>نظام إدارة التقاطع الذكي</title>
-  <meta http-equiv="refresh" content="1">
-  <style>
-    body { background:#0e1117; color:#eee; font-family:'Segoe UI',Tahoma,sans-serif; text-align:center; padding:20px; margin:0; }
-    h2 { color:#00d2ff; margin-bottom:5px; }
-    .subtitle { color:#888; font-size:0.9rem; margin-bottom:25px; }
-    .grid { display:flex; justify-content:center; gap:20px; margin:20px auto; flex-wrap:wrap; max-width:800px; }
-    .box {
-      width:140px; height:140px; border-radius:14px;
-      display:flex; flex-direction:column; align-items:center;
-      justify-content:center; font-size:1.1rem; font-weight:bold;
-      border: 3px solid #222; transition: all .3s;
-    }
-    .GREEN  { background:rgba(46,204,64,0.15); border-color:#2ecc40; color:#2ecc40; box-shadow:0 0 25px rgba(46,204,64,0.4); }
-    .YELLOW { background:rgba(255,220,0,0.15); border-color:#ffdc00; color:#ffdc00; box-shadow:0 0 25px rgba(255,220,0,0.4); }
-    .RED    { background:rgba(255,65,54,0.15); border-color:#ff4136; color:#ff4136; box-shadow:0 0 25px rgba(255,65,54,0.4); }
-    .dir { font-size:1.6rem; margin-bottom:4px; }
-    .count { font-size:0.9rem; margin-top:8px; color:#ddd; font-weight:normal; }
-    .info { margin-top:25px; color:#9ab; font-size:1rem; }
-    .timer { font-size:3.5rem; color:#00d2ff; margin:10px 0; font-weight:bold; }
-  </style>
-</head>
-<body>
-  <h2>🚦 لوحة تحكم التقاطع التكيفي</h2>
-  <div class="subtitle">Smart Adaptive Traffic Light Controller (v2)</div>
-  <div class="grid" id="signals"></div>
-  <div class="timer" id="timer">--</div>
-  <div class="info" id="info">جاري استقبال البيانات...</div>
-  <script>
-    const DIRS = {N:'⬆️ الشمال', S:'⬇️ الجنوب', E:'➡️ الشرق', W:'⬅️ الغرب'};
-    async function update() {
-      try {
-        const r = await fetch('/api/state');
-        const d = await r.json();
-        const grid = document.getElementById('signals');
-        grid.innerHTML = '';
-        for (const [dir, label] of Object.entries(DIRS)) {
-          const st = d.states[dir] || 'RED';
-          const q  = d.queues[dir] || 0;
-          grid.innerHTML += `
-            <div class="box ${st}">
-              <span class="dir">${label}</span>
-              <span>${st}</span>
-              <span class="count">🚗 ${q} مركبات</span>
-            </div>`;
-        }
-        document.getElementById('info').innerHTML =
-          `الطور الحالي: <b>Phase ${d.phase}</b> &nbsp;|&nbsp; 
-           الدورة: <b>#${d.cycles}</b> &nbsp;|&nbsp; 
-           إجمالي المركبات في الطابور: <b>${Object.values(d.queues).reduce((a,b)=>a+b,0)}</b>`;
-        document.getElementById('timer').textContent = d.remaining + 's';
-      } catch(e) {}
-    }
-    update();
-    setInterval(update, 800);
-  </script>
-</body>
-</html>"""
-
-        @app.route("/")
-        def index():
-            return Response(HTML, mimetype="text/html")
-
-        @app.route("/api/state")
-        def api_state():
-            return jsonify(_web_state.get("data", {}))
-
-        app.run(host="0.0.0.0", port=port, debug=False, use_reloader=False)
-    except Exception as e:
-        print(f"⚠️ خطأ في خادم الويب: {e}")
 
 
 # =====================================================================
@@ -404,10 +283,6 @@ def main():
     parser.add_argument("--camera",   type=int,   default=0,      help="رقم الكاميرا المتصلة (0, 1, 2...)")
     parser.add_argument("--video",    type=str,   default="",     help="مسار ملف فيديو اختباري")
     parser.add_argument("--model",    type=str,   default="yolov8n_visdrone_fp16_ncnn_model", help="مسار نموذج NCNN")
-    parser.add_argument("--serial",   type=str,   default="",     help="منفذ التواصل مع ESP32 مثل /dev/ttyUSB0")
-    parser.add_argument("--baud",     type=int,   default=115200, help="سرعة الـ Serial")
-    parser.add_argument("--web",      action="store_true",        help="تشغيل خادم الويب")
-    parser.add_argument("--web-port", type=int,   default=8181,   help="رقم منفذ صفحة الويب")
     parser.add_argument("--show",     action="store_true",        help="عرض نافذة الفيديو المرئي")
     parser.add_argument("--margin",   type=float, default=0.18,   help="نسبة استبعاد مركز التقاطع الافتراضية")
     parser.add_argument("--config",   type=str,   default="",     help="مسار ملف الإعدادات zone_config.json")
@@ -442,13 +317,6 @@ def main():
     # 3. تهيئة مقسم المناطق والمتحكم
     splitter = ZoneSplitter.from_config(fw, fh, config_path=args.config, fallback_margin=args.margin)
     ctrl = IntersectionController(intersection_id=args.id)
-    ser_out = SerialOutput(port=args.serial or None, baud=args.baud)
-
-    # 4. تشغيل واجهة الويب في خلفية النظام إن طُلبت
-    if args.web:
-        wt = threading.Thread(target=start_web_server, args=(args.web_port,), daemon=True)
-        wt.start()
-        print(f"🌐 لوحة مراقبة الويب متاحة على: http://localhost:{args.web_port}")
 
     if args.show:
         cv2.namedWindow("Traffic Controller v2", cv2.WINDOW_NORMAL)
@@ -483,10 +351,6 @@ def main():
             ctrl.step()
 
             info = ctrl.get_states()
-            _web_state["data"] = info
-
-            # إرسال التحديث لـ ESP32
-            ser_out.send(info)
 
             # طباعة ملخص تشغيلي مباشر في الطرفية (Terminal)
             st = info["states"]
