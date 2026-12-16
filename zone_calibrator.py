@@ -136,7 +136,7 @@ def mouse_callback(event, x, y, flags, param):
                 print(f"🎯 تم ضبط {ZONE_LABELS[z]}: {state['norm_rois'][z]}")
 
 
-def run_yolo(frame, model_path="yolov8n_visdrone_fp16_ncnn_model"):
+def run_yolo(frame, model_path="masar_visdrone_best_ncnn_model"):
     """تشغيل نموذج YOLO تجريبياً لعد المركبات والتأكد من صحة التعيير."""
     model_full = os.path.join(BASE_DIR, model_path)
     if not os.path.exists(model_full):
@@ -164,7 +164,7 @@ def run_yolo(frame, model_path="yolov8n_visdrone_fp16_ncnn_model"):
             if roi.size == 0:
                 counts[name] = 0
                 continue
-            res = model(roi, imgsz=416, conf=0.15, verbose=False, classes=target_classes)
+            res = model(roi, imgsz=512, conf=0.15, verbose=False, classes=target_classes)
             cnt = len(res[0].boxes) if res[0].boxes else 0
             counts[name] = cnt
             print(f"  {ZONE_LABELS[name]}: {cnt} مركبة")
@@ -173,7 +173,7 @@ def run_yolo(frame, model_path="yolov8n_visdrone_fp16_ncnn_model"):
         print(f"❌ خطأ YOLO: {e}")
 
 
-def run_calibrator(source, model_path="yolov8n_visdrone_fp16_ncnn_model"):
+def run_calibrator(source, model_path="masar_visdrone_best_ncnn_model"):
     """تشغيل الواجهة الرسومية لأداة التعيير."""
     WIN = "Zone Calibrator Pro - Drag with Mouse"
 
@@ -306,7 +306,7 @@ def main():
     parser.add_argument("--image", type=str, default="", help="مسار الصورة أو الفيديو")
     parser.add_argument("--video", type=str, default="", help="مسار الفيديو")
     parser.add_argument("--camera", type=int, default=None, help="رقم الكاميرا")
-    parser.add_argument("--model", type=str, default="yolov8n_visdrone_fp16_ncnn_model", help="مسار النموذج")
+    parser.add_argument("--model", type=str, default="masar_visdrone_best_ncnn_model", help="مسار النموذج")
     args = parser.parse_args()
 
     if args.video:

@@ -42,15 +42,12 @@ STREAM_READ_TIMEOUT = 10.0                  # مهلة فشل قراءة الف�
 # ║          إعدادات النموذج والمعالجة (Model & Processing)         ║
 # ╚══════════════════════════════════════════════════════════════════╝
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-MODEL_PATH = "yolo11n_ncnn_model"           # مسار مجلد نموذج NCNN
-IMGSZ = 416                                 # أبعاد صورة الاستدلال (محسن للسرعة على Raspberry Pi)
+MODEL_PATH = "masar_visdrone_best_ncnn_model"           # مسار مجلد نموذج NCNN
+IMGSZ = 512                                 # أبعاد صورة الاستدلال (مطابقة لتدريب نموذج مسار NCNN)
 
-# أصناف المركبات المستهدفة حسب COCO — جميعها توحد تحت مسمى "Vehicle"
+# أصناف المركبات المستهدفة — توحد تحت مسمى "Vehicle"
 TARGET_CLASSES = {
-    2: "Vehicle",   # سيارة (Car)
-    3: "Vehicle",   # دراجة نارية (Motorcycle)
-    5: "Vehicle",   # حافلة (Bus)
-    7: "Vehicle"    # شاحنة (Truck)
+    0: "Vehicle",   # سيارة (Car - نموذج مسار)
 }
 
 # ╔══════════════════════════════════════════════════════════════════╗

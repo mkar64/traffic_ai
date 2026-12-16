@@ -67,9 +67,9 @@ def main():
     parser.add_argument("--camera", type=int, default=0, help="رقم الكاميرا")
     parser.add_argument("--video", type=str, default="", help="مسار ملف فيديو")
     parser.add_argument("--image", type=str, default="", help="مسار صورة")
-    parser.add_argument("--model", type=str, default="yolov8n_visdrone_fp16_ncnn_model", help="مجلد النموذج")
+    parser.add_argument("--model", type=str, default="masar_visdrone_best_ncnn_model", help="مجلد النموذج")
     parser.add_argument("--conf", type=float, default=0.15, help="حد الثقة الأدنى (0.0 - 1.0)")
-    parser.add_argument("--imgsz", type=int, default=640, help="حجم صورة الإدخال للنموذج")
+    parser.add_argument("--imgsz", type=int, default=512, help="حجم صورة الإدخال للنموذج")
     args = parser.parse_args()
 
     model_path = os.path.join(BASE_DIR, args.model) if not os.path.isabs(args.model) else args.model

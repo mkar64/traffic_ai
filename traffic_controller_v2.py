@@ -282,7 +282,7 @@ def main():
     parser = argparse.ArgumentParser(description="Smart Traffic Controller v2")
     parser.add_argument("--camera",   type=int,   default=0,      help="رقم الكاميرا المتصلة (0, 1, 2...)")
     parser.add_argument("--video",    type=str,   default="",     help="مسار ملف فيديو اختباري")
-    parser.add_argument("--model",    type=str,   default="yolov8n_visdrone_fp16_ncnn_model", help="مسار نموذج NCNN")
+    parser.add_argument("--model",    type=str,   default="masar_visdrone_best_ncnn_model", help="مسار نموذج NCNN")
     parser.add_argument("--show",     action="store_true",        help="عرض نافذة الفيديو المرئي")
     parser.add_argument("--margin",   type=float, default=0.18,   help="نسبة استبعاد مركز التقاطع الافتراضية")
     parser.add_argument("--config",   type=str,   default="",     help="مسار ملف الإعدادات zone_config.json")

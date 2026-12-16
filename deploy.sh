@@ -35,8 +35,8 @@ echo "✅ المتطلبات مثبتة"
 # 4. التحقق من النموذج
 echo ""
 echo "🔍 [4/4] التحقق من النموذج..."
-if [ -d "yolo11n_ncnn_model" ]; then
-    echo "✅ النموذج موجود: yolo11n_ncnn_model/"
+if [ -d "masar_visdrone_best_ncnn_model" ]; then
+    echo "✅ النموذج موجود: masar_visdrone_best_ncnn_model/"
 else
     echo "⚠️  النموذج غير موجود — تأكد من رفعه على GitHub أو نسخه يدوياً"
 fi

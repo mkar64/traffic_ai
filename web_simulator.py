@@ -17,11 +17,11 @@ from ultralytics import YOLO
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 WEB_DIR = os.path.join(BASE_DIR, "smart_city")
-MODEL_PATH = os.path.join(BASE_DIR, "yolo11n_ncnn_model")
+MODEL_PATH = os.path.join(BASE_DIR, "masar_visdrone_best_ncnn_model")
 PORT = 8080
 
-# أصناف المركبات المستهدفة حسب تصنيف COCO
-TARGET_CLASSES = [2, 3, 5, 7]  # Car, Motorcycle, Bus, Truck
+# أصناف المركبات المستهدفة (0: car في نموذج مسار، أو COCO: 2, 3, 5, 7)
+TARGET_CLASSES = [0]
 
 
 def load_model():
@@ -95,7 +95,7 @@ class SimulatorRequestHandler(SimpleHTTPRequestHandler):
             if yolo_model is not None:
                 results = yolo_model.predict(
                     img,
-                    imgsz=416,
+                    imgsz=512,
                     verbose=False,
                     classes=TARGET_CLASSES
                 )
