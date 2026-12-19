@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masar — Smart Traffic Lights</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #fff; --text: #1d2330; --muted: #667085; --line: #e3e6ec;
+    --accent: #2f6fde; --red: #e5383b; --yellow: #f5b700; --green: #1fbf5b; --off: #2b2f36;
+    --road: #3a3f47; --grass: #cfe3c4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 16px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--line); background: var(--card); }
+  header h1 { font-size: 20px; margin: 0; flex: 1; }
+  .badge { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #eef0f4; color: var(--muted); }
+  .badge.ok { background: #e3f7ea; color: #137a3a; }
+  .badge.bad { background: #fde8e8; color: #b42318; }
+  main { display: grid; grid-template-columns: minmax(320px, 600px) minmax(320px, 1fr); gap: 20px; padding: 20px 24px; max-width: 1280px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card h2 { font-size: 15px; margin: 0 0 12px; }
+  svg { width: 100%; height: auto; display: block; border-radius: 12px; }
+  .status { margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat { background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+  .stat .k { font-size: 12px; color: var(--muted); }
+  .stat .v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .reason { margin-top: 10px; color: var(--muted); font-size: 14px; min-height: 1.4em; }
+  .side { display: flex; flex-direction: column; gap: 16px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  td .sub { font-size: 12px; color: var(--muted); }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 6px; }
+  .q { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 2ch; display: inline-block; }
+  input[type=number] { width: 70px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  button { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); cursor: pointer; }
+  button:hover { background: #f0f2f6; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { filter: brightness(1.08); }
+  .btns { display: flex; gap: 4px; flex-wrap: wrap; }
+  .row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .settings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .settings label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .settings input { width: 100%; }
+  details summary { cursor: pointer; font-weight: 600; }
+  .algo { font-size: 14px; color: var(--muted); margin: 10px 0 0; padding-left: 18px; }
+  .algo li { margin: 4px 0; }
+  .bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin-top: 12px; background: var(--bg); }
+  .bar div { flex-basis: 0; transition: flex-grow .3s; }
+  #bar-A { background: #2f6fde; }
+  #bar-B { background: #e9784a; }
+  #map { background: #3c3f44; }
+  .pin-label { font-size: 10px; font-weight: 700; fill: #1d2330; paint-order: stroke; stroke: rgba(255,255,255,.8); stroke-width: 3px; }
+  .q-label { font-size: 13px; font-weight: 800; fill: #fff; paint-order: stroke; stroke: rgba(0,0,0,.7); stroke-width: 3px; }
+  #disco { display: none; mix-blend-mode: screen; pointer-events: none; }
+  .spot { opacity: .35; transform-box: view-box; transform-origin: 300px 300px; }
+
+  /* ---------- party mode ---------- */
+  #party-btn { font-weight: 700; }
+  body.party #party-btn { background: linear-gradient(90deg,#ff2d95,#ffb300,#2bd96b,#00c8ff,#a64dff); color: #fff; border: none; }
+  body.party { background: linear-gradient(120deg,#ff2d95,#ffb300,#2bd96b,#00c8ff,#a64dff,#ff2d95); background-size: 400% 400%; animation: partybg 6s linear infinite; }
+  body.party header { background: rgba(255,255,255,.85); }
+  body.party header h1 { background: linear-gradient(90deg,#ff2d95,#ff8a00,#19c45a,#0098ff,#a64dff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  body.party .card { box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+  body.party #disco { display: block; }
+  body.party .spot { animation: spin 3s linear infinite; }
+  body.party .spot.s1 { animation-duration: 4.2s; animation-direction: reverse; }
+  body.party .spot.s2 { animation-duration: 2.6s; }
+  body.party .spot.s3 { animation-duration: 5s; animation-direction: reverse; }
+  body.party .car-body { animation: dance .35s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+  body.party .queue .car:nth-child(2n) .car-body { animation-delay: .17s; }
+  @keyframes partybg { 0% { background-position: 0% 50%; } 100% { background-position: 400% 50%; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes dance { from { transform: rotate(-12deg) scale(1); } to { transform: rotate(12deg) scale(1.08); } }
+  .confetti { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 50; pointer-events: none; border-radius: 2px;
+              animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  #party-banner { display: none; font-weight: 800; }
+  body.party #party-banner { display: inline; }
+  .cam { width: 100%; display: block; border-radius: 10px; background: #2b2f36; min-height: 200px; }
+  .mode { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .mode button { border: none; border-radius: 0; }
+  .mode button.on { background: var(--accent); color: #fff; }
+  .cam-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .cam-info { font-size: 13px; color: var(--muted); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .pair-tag { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: #eef0f4; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Masar — Smart Traffic Lights <span id="party-banner">🎉 PARTY MODE 🪩</span></h1>
+  <button id="party-btn" title="Random fun lights on the page and on the Arduino">🎉 Party mode</button>
+  <span id="camera" class="badge">Camera: …</span>
+  <span id="arduino" class="badge">Arduino: …</span>
+</header>
+
+<main>
+  <section class="side">
+  <div class="card">
+    <h2>Live camera: cars counted in each light's zone</h2>
+    <img class="cam" id="cam" src="/stream.mjpg" alt="Camera stream">
+    <div class="cam-row">
+      <span class="mode">
+        <button id="mode-camera">📷 Camera counts</button>
+        <button id="mode-manual">✋ Type cars (backup)</button>
+      </span>
+      <span class="cam-info" id="cam-info"></span>
+    </div>
+  </div>
+  <div class="card">
+    <svg id="map" viewBox="0 0 600 600" aria-label="Intersection"></svg>
+    <div class="status">
+      <div class="stat"><div class="k">Green now</div><div class="v" id="s-phase">–</div></div>
+      <div class="stat"><div class="k">Time in this step</div><div class="v" id="s-time">–</div></div>
+      <div class="stat"><div class="k">Cars passed</div><div class="v" id="s-passed">0</div></div>
+    </div>
+    <div class="reason" id="s-reason"></div>
+  </div>
+  </section>
+
+  <section class="side">
+    <div class="card">
+      <h2>Cars waiting on each road</h2>
+      <table>
+        <thead><tr><th>Road</th><th>Light</th><th>Waiting</th><th>Set</th><th></th></tr></thead>
+        <tbody id="roads"></tbody>
+      </table>
+      <div class="row">
+        <button class="primary" id="set-all">Set all</button>
+        <button id="clear-all">Clear all</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Cars on each pair (checked every second)</h2>
+      <table>
+        <thead><tr><th>Pair</th><th>Waiting on red</th><th>Cars</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pair-tag">A</span> <span id="pl-A">Bottom right + Top left</span></td><td id="pw-A">–</td><td class="q" id="ps-A">–</td></tr>
+          <tr><td><span class="pair-tag">B</span> <span id="pl-B">Bottom left + Top right</span></td><td id="pw-B">–</td><td class="q" id="ps-B">–</td></tr>
+        </tbody>
+      </table>
+      <div class="bar"><div id="bar-A"></div><div id="bar-B"></div></div>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>Timing settings</summary>
+        <div class="settings" style="margin-top:12px">
+          <label>Min green (s)<input type="number" step="0.5" data-s="min_green"></label>
+          <label>Max wait on red (s)<input type="number" step="1" data-s="max_wait"></label>
+          <label>Max green to pass waiting cars (s)<input type="number" step="1" data-s="max_green"></label>
+          <label>Decide every (s)<input type="number" step="0.5" data-s="decide_every"></label>
+          <label>Switch when other side has N more cars<input type="number" step="1" data-s="margin"></label>
+          <label>Yellow (s)<input type="number" step="0.5" data-s="yellow"></label>
+          <label>All red (s)<input type="number" step="0.5" data-s="all_red"></label>
+          <label>Seconds per car<input type="number" step="0.5" data-s="headway"></label>
+          <label>Start-up time (s)<input type="number" step="0.5" data-s="start_lost"></label>
+        </div>
+        <div class="row"><button class="primary" id="save-settings">Save settings</button></div>
+      </details>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>How the algorithm decides</summary>
+        <ul class="algo">
+          <li>Pair <b>A</b> (bottom right + top left) and pair <b>B</b> (bottom left + top right) never get green together.</li>
+          <li>A new green first passes the cars that were waiting on it (up to <b>max green</b>). With 10 cars on each side, one side passes its 10, then the other side passes its 10.</li>
+          <li>After that, no turns: <b>every second</b> it counts the cars on each pair.</li>
+          <li>The red pair has <b>N more cars</b> than the green pair → switch to it.</li>
+          <li>The green pair is empty and the red pair has cars → switch.</li>
+          <li>Otherwise the green stays where it is.</li>
+          <li>After all red, the green goes to whichever pair has more cars at that moment.</li>
+          <li>Safety: every switch goes green → yellow → all red, so cars inside the intersection can leave.</li>
+          <li><b>Min green</b> and <b>N more cars</b> stop the lights flipping after every car: each switch loses about 7 s in which no car moves.</li>
+          <li><b>Max wait</b>: a road with cars never waits on red longer than this.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+</main>
+
+<script>
+const ROADS = ["BR", "TL", "BL", "TR"];
+const COLOR = { R: "var(--red)", Y: "var(--yellow)", G: "var(--green)" };
+const NS = "http://www.w3.org/2000/svg";
+let state = null;
+let settingsLoaded = false;
+
+// ---------- drawing ----------
+const svg = document.getElementById("map");
+function el(tag, attrs, parent = svg) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.appendChild(e);
+  return e;
+}
+
+// ---------- realistic top-down street map ----------
+// Road box: 240..360 on both axes. One lane each way, right-hand traffic.
+//   northbound lane x 300..360 (BR light)   southbound lane x 240..300 (TL light)
+//   eastbound  lane y 300..360 (BL light)   westbound  lane y 240..300 (TR light)
+const lamps = {};
+const queueGroups = {};
+const queueLabels = {};
+const LAMP_ON = { R: "#ff3b30", Y: "#ffcc00", G: "#34e36f" };
+const LAMP_OFF = { R: "#3a1513", Y: "#3a3010", G: "#0f3018" };
+
+function defs() {
+  const d = el("defs", {});
+  d.innerHTML = `
+    <filter id="asphalt" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="4" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="concrete" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="9" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .10 0"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="glow" x="-150%" y="-150%" width="400%" height="400%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="shadow" x="-20%" y="-20%" width="160%" height="160%">
+      <feDropShadow dx="4" dy="5" stdDeviation="2.5" flood-color="#000" flood-opacity=".35"/>
+    </filter>
+    <radialGradient id="tree" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#7cb55a"/><stop offset=".7" stop-color="#3f7a34"/><stop offset="1" stop-color="#2c5a26"/>
+    </radialGradient>
+    <linearGradient id="carGlass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fc4de"/><stop offset="1" stop-color="#2d4455"/>
+    </linearGradient>`;
+}
+
+// a city block in one corner: sidewalk with a rounded curb, then a lot with buildings and trees
+function block(x, y, w, h, corner, seed) {
+  const g = el("g", {});
+  // sidewalk (rounded only at the corner that touches the intersection)
+  const R = 34, x2 = x + w, y2 = y + h;
+  let d;
+  if (corner === "TL") d = `M${x},${y} H${x2} V${y2 - R} Q${x2},${y2} ${x2 - R},${y2} H${x} Z`;
+  if (corner === "TR") d = `M${x},${y} H${x2} V${y2} H${x + R} Q${x},${y2} ${x},${y2 - R} Z`;
+  if (corner === "BL") d = `M${x},${y} H${x2 - R} Q${x2},${y} ${x2},${y + R} V${y2} H${x} Z`;
+  if (corner === "BR") d = `M${x + R},${y} H${x2} V${y2} H${x} V${y + R} Q${x},${y} ${x + R},${y} Z`;
+  el("path", { d, fill: "#c9c6bf" }, g);
+  el("path", { d, fill: "#c9c6bf", filter: "url(#concrete)" }, g);
+  el("path", { d, fill: "none", stroke: "#8e8a83", "stroke-width": 2 }, g);   // curb
+  // lot inside the sidewalk
+  const pad = 18;
+  const lx = corner.includes("L") ? x : x + pad, ly = corner[0] === "T" ? y : y + pad;
+  const lw = w - pad, lh = h - pad;
+  el("rect", { x: lx, y: ly, width: lw, height: lh, fill: "#b7cf9e" }, g);
+  // buildings (deterministic "random" layout)
+  let s = seed;
+  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  const roofs = ["#8d8f94", "#a65d43", "#6f747c", "#b9a68c", "#7a6a5c", "#9aa3ad"];
+  const cells = [[0, 0], [1, 0], [0, 1], [1, 1]];
+  for (const [cx, cy] of cells) {
+    if (rnd() < 0.2) continue;
+    const bw = lw / 2 - 18, bh = lh / 2 - 18;
+    const bx = lx + 10 + cx * (lw / 2) + rnd() * 6, by = ly + 10 + cy * (lh / 2) + rnd() * 6;
+    const ww = bw * (0.7 + rnd() * 0.3), hh = bh * (0.7 + rnd() * 0.3);
+    const roof = roofs[Math.floor(rnd() * roofs.length)];
+    el("rect", { x: bx, y: by, width: ww, height: hh, fill: roof, filter: "url(#shadow)" }, g);
+    el("rect", { x: bx + 4, y: by + 4, width: ww - 8, height: hh - 8, fill: "none",
+      stroke: "rgba(255,255,255,.18)", "stroke-width": 1.5 }, g);           // roof edge
+    if (rnd() < 0.6)                                                        // AC unit on the roof
+      el("rect", { x: bx + ww * 0.55, y: by + hh * 0.25, width: 10, height: 8, fill: "#d6d8db", stroke: "#888", "stroke-width": .8 }, g);
+  }
+  // street trees along the sidewalk
+  const trees = [];
+  if (corner === "TL") trees.push([x2 - 9, y + 40], [x2 - 9, y + 130], [x + 40, y2 - 9], [x + 130, y2 - 9]);
+  if (corner === "TR") trees.push([x + 9, y + 40], [x + 9, y + 130], [x2 - 40, y2 - 9], [x2 - 130, y2 - 9]);
+  if (corner === "BL") trees.push([x2 - 9, y2 - 40], [x2 - 9, y2 - 130], [x + 40, y + 9], [x + 130, y + 9]);
+  if (corner === "BR") trees.push([x + 9, y2 - 40], [x + 9, y2 - 130], [x2 - 40, y + 9], [x2 - 130, y + 9]);
+  for (const [tx, ty] of trees) {
+    el("circle", { cx: tx + 3, cy: ty + 4, r: 13, fill: "rgba(0,0,0,.25)" }, g);
+    el("circle", { cx: tx, cy: ty, r: 13, fill: "url(#tree)" }, g);
+  }
+}
+
+function zebra(x, y, w, h, vertical) {
+  // crosswalk: white bars across the road
+  const n = 8, step = (vertical ? w : h) / n;
+  for (let i = 0; i < n; i++) {
+    if (vertical) el("rect", { x: x + i * step + 2, y, width: step - 5, height: h, fill: "#eeeeea", opacity: .9 });
+    else el("rect", { x, y: y + i * step + 2, width: w, height: step - 5, fill: "#eeeeea", opacity: .9 });
+  }
+}
+
+function laneArrow(x, y, rot) {
+  // painted straight-ahead arrow
+  el("path", { d: "M0,-16 L8,-4 L3,-4 L3,16 L-3,16 L-3,-4 L-8,-4 Z", fill: "#eeeeea", opacity: .85,
+    transform: `translate(${x},${y}) rotate(${rot})` });
+}
+
+// signal head on its pole; vertical for north/south roads, horizontal for east/west
+const HEADS = {
+  BR: { x: 372, y: 400, vertical: true,  pole: [383, 484] },
+  TL: { x: 206, y: 146, vertical: true,  pole: [217, 124] },
+  BL: { x: 146, y: 372, vertical: false, pole: [124, 383] },
+  TR: { x: 400, y: 206, vertical: false, pole: [484, 217] },
+};
+const PINS = { BR: "13·12·11", TL: "7·6·5", BL: "4·3·2", TR: "10·9·8" };
+
+function signalHead(r) {
+  const h = HEADS[r], g = el("g", { class: "head" });
+  const [px, py] = h.pole;
+  // pole and arm
+  el("circle", { cx: px, cy: py, r: 5, fill: "#55595f", stroke: "#2a2c2f", "stroke-width": 1.5 }, g);
+  const cx = h.vertical ? h.x + 11 : h.x + 33, cy = h.vertical ? h.y + 33 : h.y + 11;
+  el("line", { x1: px, y1: py, x2: cx, y2: cy, stroke: "#55595f", "stroke-width": 3 }, g);
+  // housing with backplate
+  const W = h.vertical ? 22 : 66, H = h.vertical ? 66 : 22;
+  el("rect", { x: h.x - 4, y: h.y - 4, width: W + 8, height: H + 8, rx: 4, fill: "#1b1c1e", filter: "url(#shadow)" }, g);
+  el("rect", { x: h.x, y: h.y, width: W, height: H, rx: 4, fill: "#2b2d30" }, g);
+  lamps[r] = {};
+  ["R", "Y", "G"].forEach((c, i) => {
+    const lx = h.vertical ? h.x + 11 : h.x + 11 + i * 22;
+    const ly = h.vertical ? h.y + 11 + i * 22 : h.y + 11;
+    el("circle", { cx: lx, cy: ly, r: 9, fill: "#111" }, g);                // visor
+    lamps[r][c] = el("circle", { cx: lx, cy: ly, r: 7, fill: LAMP_OFF[c] }, g);
+  });
+  // label
+  const tx = h.vertical ? h.x + 11 : h.x + 33;
+  const ty = r === "BR" ? h.y + 106 : r === "TL" ? h.y - 30 : r === "BL" ? h.y + 44 : h.y - 14;
+  const t = el("text", { x: tx, y: ty, "text-anchor": "middle", class: "pin-label" }, g);
+  t.textContent = `${r} · pins ${PINS[r]}`;
+}
+
+function drawStatic() {
+  defs();
+  // asphalt everywhere, blocks go on top and leave the streets
+  el("rect", { x: 0, y: 0, width: 600, height: 600, fill: "#3c3f44" });
+  el("rect", { x: 0, y: 0, width: 600, height: 600, fill: "#3c3f44", filter: "url(#asphalt)" });
+  // worn darker wheel tracks in each lane
+  for (const [x, y, w, h] of [[312, 0, 36, 600], [252, 0, 36, 600], [0, 312, 600, 36], [0, 252, 600, 36]])
+    el("rect", { x, y, width: w, height: h, fill: "rgba(0,0,0,.08)" });
+  block(-20, -20, 260, 260, "TL", 7);
+  block(360, -20, 260, 260, "TR", 23);
+  block(-20, 360, 260, 260, "BL", 41);
+  block(360, 360, 260, 260, "BR", 59);
+
+  // double yellow centre lines
+  const yl = { stroke: "#e8c547", "stroke-width": 2 };
+  for (const off of [-3, 3]) {
+    el("line", { x1: 300 + off, y1: 0, x2: 300 + off, y2: 200, ...yl });
+    el("line", { x1: 300 + off, y1: 400, x2: 300 + off, y2: 600, ...yl });
+    el("line", { x1: 0, y1: 300 + off, x2: 200, y2: 300 + off, ...yl });
+    el("line", { x1: 400, y1: 300 + off, x2: 600, y2: 300 + off, ...yl });
+  }
+  // crosswalks
+  zebra(244, 366, 112, 26, true);    // south arm
+  zebra(244, 208, 112, 26, true);    // north arm
+  zebra(208, 244, 26, 112, false);   // west arm
+  zebra(366, 244, 26, 112, false);   // east arm
+  // stop lines (only across the lane that stops there)
+  const stop = { stroke: "#f4f4f0", "stroke-width": 5 };
+  el("line", { x1: 303, y1: 399, x2: 358, y2: 399, ...stop });  // northbound (BR)
+  el("line", { x1: 242, y1: 201, x2: 297, y2: 201, ...stop });  // southbound (TL)
+  el("line", { x1: 201, y1: 303, x2: 201, y2: 358, ...stop });  // eastbound (BL)
+  el("line", { x1: 399, y1: 242, x2: 399, y2: 297, ...stop });  // westbound (TR)
+  // painted arrows far from the stop line
+  // (in the lanes leaving the intersection, where no cars queue)
+  laneArrow(270, 540, 180); laneArrow(330, 60, 0); laneArrow(60, 270, -90); laneArrow(540, 330, 90);
+
+  // queues (under the signal heads), then heads, then labels
+  for (const r of ROADS) queueGroups[r] = el("g", { class: "queue" });
+  for (const r of ROADS) signalHead(r);
+  const lab = { class: "q-label" };
+  queueLabels.BR = el("text", { x: 300, y: 590, ...lab, "text-anchor": "end" });
+  queueLabels.TL = el("text", { x: 300, y: 20, ...lab, "text-anchor": "start", dx: 6 });
+  queueLabels.BL = el("text", { x: 10, y: 294, ...lab, "text-anchor": "start" });
+  queueLabels.TR = el("text", { x: 590, y: 316, ...lab, "text-anchor": "end" });
+
+  // disco lights for party mode (hidden otherwise)
+  const disco = el("g", { id: "disco" });
+  [["#ff2d95", 200, 200], ["#00e5ff", 400, 220], ["#ffe600", 300, 400], ["#7cff4f", 220, 380]].forEach(([c, x, y], i) =>
+    el("circle", { cx: x, cy: y, r: 120, fill: c, class: `spot s${i}` }, disco));
+}
+
+// car i of each road, i = 0 at the stop line; drawn top-down, pointing where it drives
+const CAR_COLORS = ["#d93a3a", "#f4f4f6", "#2f6fde", "#222428", "#9aa1a9", "#e8b33a", "#3b8f5a", "#7a3fb8"];
+const CAR_GAP = 46;
+function carPlace(r, i) {
+  switch (r) {
+    case "BR": return { x: 330, y: 426 + i * CAR_GAP, rot: 0 };     // northbound, heading up
+    case "TL": return { x: 270, y: 174 - i * CAR_GAP, rot: 180 };   // southbound, heading down
+    case "BL": return { x: 174 - i * CAR_GAP, y: 330, rot: 90 };    // eastbound, heading right
+    case "TR": return { x: 426 + i * CAR_GAP, y: 270, rot: -90 };   // westbound, heading left
+  }
+}
+function car(parent, r, i) {
+  const { x, y, rot } = carPlace(r, i);
+  const color = CAR_COLORS[(i * 3 + r.charCodeAt(0) + r.charCodeAt(1)) % CAR_COLORS.length];
+  const g = el("g", { transform: `translate(${x},${y}) rotate(${rot})`, class: "car" }, parent);
+  const inner = el("g", { class: "car-body" }, g);
+  // car drawn pointing up, centred on (0,0), 22 x 40
+  el("rect", { x: -12, y: -19, width: 24, height: 40, rx: 7, fill: "rgba(0,0,0,.3)", transform: "translate(2,3)" }, inner);
+  el("rect", { x: -11, y: -20, width: 22, height: 40, rx: 7, fill: color, stroke: "rgba(0,0,0,.45)", "stroke-width": 1 }, inner);
+  el("path", { d: "M-8,-9 Q0,-13 8,-9 L7,-3 L-7,-3 Z", fill: "url(#carGlass)" }, inner);   // windscreen
+  el("rect", { x: -7, y: -2, width: 14, height: 12, rx: 2, fill: color, stroke: "rgba(0,0,0,.2)" }, inner); // roof
+  el("path", { d: "M-7,11 L7,11 L6,15 L-6,15 Z", fill: "url(#carGlass)" }, inner);          // rear window
+  el("rect", { x: -9, y: -20, width: 5, height: 2.5, rx: 1, fill: "#fff6c2" }, inner);       // headlights
+  el("rect", { x: 4, y: -20, width: 5, height: 2.5, rx: 1, fill: "#fff6c2" }, inner);
+  el("rect", { x: -9, y: 18, width: 5, height: 2, rx: 1, fill: "#c0261b" }, inner);          // tail lights
+  el("rect", { x: 4, y: 18, width: 5, height: 2, rx: 1, fill: "#c0261b" }, inner);
+}
+
+function drawQueues(queues) {
+  const MAX_SHOWN = 4;
+  for (const r of ROADS) {
+    const g = queueGroups[r];
+    const n = queues[r];
+    const shown = Math.min(n, MAX_SHOWN);
+    while (g.childNodes.length > shown) g.removeChild(g.lastChild);
+    for (let i = g.childNodes.length; i < shown; i++) car(g, r, i);
+    queueLabels[r].textContent = n ? `${n} car${n > 1 ? "s" : ""}` : "";
+  }
+}
+
+function drawLights(on) {
+  // on: {road: [red, yellow, green]} with 0/1
+  for (const r of ROADS)
+    ["R", "Y", "G"].forEach((c, i) => {
+      const lit = !!on[r][i];
+      lamps[r][c].setAttribute("fill", lit ? LAMP_ON[c] : LAMP_OFF[c]);
+      if (lit) lamps[r][c].setAttribute("filter", "url(#glow)");
+      else lamps[r][c].removeAttribute("filter");
+    });
+}
+
+// ---------- road table ----------
+const tbody = document.getElementById("roads");
+function buildTable(roads) {
+  tbody.innerHTML = "";
+  for (const r of ROADS) {
+    const info = roads[r];
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><b>${info.name}</b> <span class="pair-tag">${info.pair}</span><div class="sub">${info.dir} · pins ${info.pins}</div></td>
+      <td><span class="dot" id="dot-${r}"></span></td>
+      <td><span class="q" id="q-${r}">0</span></td>
+      <td><input type="number" min="0" max="999" id="in-${r}" placeholder="0"></td>
+      <td><div class="btns">
+        <button data-r="${r}" data-add="1">+1</button>
+        <button data-r="${r}" data-add="5">+5</button>
+        <button data-r="${r}" data-set="1">Set</button>
+      </div></td>`;
+    tbody.appendChild(tr);
+  }
+  tbody.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const r = b.dataset.r;
+    if (b.dataset.add) post("/api/cars", { road: r, add: +b.dataset.add });
+    if (b.dataset.set) {
+      const v = document.getElementById("in-" + r).value;
+      if (v !== "") post("/api/cars", { road: r, count: +v });
+    }
+  });
+  tbody.addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.id && e.target.id.startsWith("in-")) {
+      const r = e.target.id.slice(3);
+      if (e.target.value !== "") post("/api/cars", { road: r, count: +e.target.value });
+    }
+  });
+}
+
+document.getElementById("set-all").onclick = () => {
+  const all = {};
+  for (const r of ROADS) {
+    const v = document.getElementById("in-" + r).value;
+    if (v !== "") all[r] = +v;
+  }
+  if (Object.keys(all).length) post("/api/cars", { all });
+};
+document.getElementById("mode-camera").onclick = () => post("/api/mode", { mode: "camera" });
+document.getElementById("mode-manual").onclick = () => post("/api/mode", { mode: "manual" });
+document.getElementById("clear-all").onclick = () => {
+  for (const r of ROADS) document.getElementById("in-" + r).value = "";
+  post("/api/reset", {});
+};
+document.getElementById("save-settings").onclick = () => {
+  const body = {};
+  document.querySelectorAll("[data-s]").forEach(i => { if (i.value !== "") body[i.dataset.s] = +i.value; });
+  post("/api/settings", body).then(s => s && fillSettings(s.settings));
+};
+function fillSettings(s) {
+  document.querySelectorAll("[data-s]").forEach(i => { i.value = s[i.dataset.s]; });
+}
+
+// ---------- party mode ----------
+const partyBtn = document.getElementById("party-btn");
+let partyOn = false, confettiTimer = null;
+partyBtn.onclick = () => post("/api/party", { on: !partyOn });
+function setParty(on) {
+  if (on === partyOn) return;
+  partyOn = on;
+  document.body.classList.toggle("party", on);
+  partyBtn.textContent = on ? "🛑 Stop the party" : "🎉 Party mode";
+  if (on) { burst(80); confettiTimer = setInterval(() => burst(6), 400); }
+  else { clearInterval(confettiTimer); }
+}
+const CONFETTI = ["#ff2d95", "#ffb300", "#2bd96b", "#00c8ff", "#a64dff", "#ff5a36", "#fff"];
+function burst(n) {
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = CONFETTI[Math.floor(Math.random() * CONFETTI.length)];
+    c.style.animationDuration = 2.5 + Math.random() * 2.5 + "s";
+    c.style.transform = `rotate(${Math.random() * 360}deg)`;
+    if (Math.random() < 0.3) c.style.borderRadius = "50%";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5200);
+  }
+}
+
+// ---------- server ----------
+async function post(url, body) {
+  try {
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await res.json();
+    if (res.ok) render(data);
+    return data;
+  } catch (e) { return null; }
+}
+
+function render(s) {
+  if (!state) { buildTable(s.roads); }
+  if (!settingsLoaded) { fillSettings(s.settings); settingsLoaded = true; }
+  state = s;
+  setParty(s.party);
+  drawLights(s.lamps);
+  drawQueues(s.queues);
+  for (const r of ROADS) {
+    document.getElementById("q-" + r).textContent = s.queues[r];
+    const i = s.lamps[r].findIndex(Boolean);
+    document.getElementById("dot-" + r).style.background = i < 0 ? "#555" : LAMP_ON["RYG"[i]];
+  }
+  const pairName = { A: "Pair A", B: "Pair B" };
+  document.getElementById("s-phase").textContent = s.party ? "🪩 Party!" :
+    s.state === "GREEN" ? pairName[s.pair] : s.state === "YELLOW" ? pairName[s.pair] + " (yellow)" : "All red";
+  document.getElementById("s-time").textContent = s.party ? s.pattern :
+    s.left != null ? `${s.left.toFixed(1)} s left` : `${s.elapsed.toFixed(1)} s`;
+  document.getElementById("s-passed").textContent = Object.values(s.passed).reduce((a, b) => a + b, 0);
+  document.getElementById("s-reason").textContent = s.party
+    ? `Party mode: “${s.pattern}” pattern. Traffic logic is paused. Press the button again to go back safely (all red first).`
+    : s.reason;
+  const total = s.pairs.A.cars + s.pairs.B.cars;
+  for (const p of ["A", "B"]) {
+    const x = s.pairs[p];
+    document.getElementById("pw-" + p).textContent = x.waited ? `${x.waited.toFixed(0)} s` : "–";
+    document.getElementById("ps-" + p).textContent = x.cars;
+    document.getElementById("bar-" + p).style.flexGrow = total ? x.cars : 1;
+  }
+
+  // camera / manual mode
+  const manual = s.mode === "manual";
+  document.getElementById("mode-camera").classList.toggle("on", !manual);
+  document.getElementById("mode-manual").classList.toggle("on", manual);
+  document.querySelectorAll("#roads button, #roads input, #set-all").forEach(b => { b.disabled = !manual; });
+  const cam = s.camera || {}, camBadge = document.getElementById("camera");
+  document.getElementById("cam-info").textContent = manual
+    ? "Manual: the algorithm uses the numbers you type. Camera still counts: " +
+      ROADS.map(r => `${r} ${s.camera_counts[r]}`).join(" · ")
+    : `YOLO ${cam.ms ?? "–"} ms per frame · ${cam.fps ?? 0} fps · source ${cam.source ?? "–"}`;
+  if (cam.fps > 0) { camBadge.className = "badge ok"; camBadge.textContent = `Camera ${cam.fps} fps`; }
+  else { camBadge.className = "badge bad"; camBadge.textContent = "Camera: no frames"; }
+  for (const p of ["A", "B"]) document.getElementById("pl-" + p).textContent = s.pairs[p].label;
+
+  const a = s.arduino, badge = document.getElementById("arduino");
+  if (a.connected) { badge.className = "badge ok"; badge.textContent = `Arduino connected (${a.port})`; }
+  else if (a.port) { badge.className = "badge bad"; badge.textContent = `Arduino not connected (${a.port})`; badge.title = a.error; }
+  else { badge.className = "badge"; badge.textContent = "No Arduino: web only"; }
+}
+
+async function poll() {
+  try {
+    const res = await fetch("/api/state");
+    render(await res.json());
+  } catch (e) {
+    const badge = document.getElementById("arduino");
+    badge.className = "badge bad";
+    badge.textContent = "Server stopped";
+  }
+  setTimeout(poll, 250);
+}
+
+drawStatic();
+poll();
+</script>
+</body>
+</html>

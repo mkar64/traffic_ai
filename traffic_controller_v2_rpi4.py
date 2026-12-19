@@ -148,15 +148,9 @@ def main():
             st = info["states"]
             q = info["queues"]
             sym = {"GREEN": "🟢", "YELLOW": "🟡", "RED": "🔴"}
-            line = (
-                f"[{info['phase']}] " 
-                f"N:{sym[st['N']]}({q.get('N', 0)})  "
-                f"S:{sym[st['S']]}({q.get('S', 0)})  "
-                f"E:{sym[st['E']]}({q.get('E', 0)})  "
-                f"W:{sym[st['W']]}({q.get('W', 0)})  "
-                f"⏱{info['remaining']}s  "
-                f"FPS:{fps:.1f}"
-            )
+            line = f"[{info['phase']}] " + "  ".join(
+                f"{r}:{sym[st[r]]}({q.get(r, 0)})" for r in st
+            ) + f"  ⏱{info['remaining']}s  FPS:{fps:.1f}"
             print(f"\r{line:<90}", end="", flush=True)
 
             if args.show:

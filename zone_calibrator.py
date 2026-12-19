@@ -5,7 +5,7 @@
 Interactive Zone Calibration Tool for Overhead Intersection Cameras
 
 الوصف:
-تتيح هذه الأداة للمستخدم رسم وتحديد مناطق الشوارع الأربعة (N / S / E / W)
+تتيح هذه الأداة للمستخدم رسم وتحديد مناطق الإشارات الأربع (BR / TL / BL / TR)
 بشكل حر ومباشر باستخدام الماوس على أي صورة أو فيديو تقاطع علوي:
 1. يختار المستخدم الاتجاه بالضغط على الأرقام [1, 2, 3, 4].
 2. ينقر ويسحب بالماوس (Click & Drag) لرسم وتحديد المربع المطلوب بدقة.
@@ -23,34 +23,40 @@ import cv2
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# ألوان التمييز لكل اتجاه
+# ألوان التمييز لكل منطقة (منطقة لكل إشارة، بنفس ترتيب الأردوينو)
 ZONE_COLORS = {
-    "N": (0, 240, 50),     # أخضر: الشمال
-    "S": (0, 100, 255),    # برتقالي: الجنوب
-    "E": (255, 180, 0),    # سماوي: الشرق
-    "W": (0, 220, 255),    # أصفر: الغرب
+    "BR": (0, 100, 255),   # برتقالي: أسفل يمين
+    "TL": (0, 240, 50),    # أخضر: أعلى يسار
+    "BL": (0, 220, 255),   # أصفر: أسفل يسار
+    "TR": (255, 180, 0),   # سماوي: أعلى يمين
 }
 
+# على الصورة تظهر المفاتيح فقط (OpenCV لا يكتب العربي)، والأسماء في "labels" بالملف
 ZONE_LABELS = {
-    "N": "North [1]",
-    "S": "South [2]",
-    "E": "East [3]",
-    "W": "West [4]"
+    "BR": "BR [1]",
+    "TL": "TL [2]",
+    "BL": "BL [3]",
+    "TR": "TR [4]"
 }
+ZONE_KEYS = {ord('1'): "BR", ord('2'): "TL", ord('3'): "BL", ord('4'): "TR"}
+# مفاتيح الملفات القديمة (N/S/E/W) → مفاتيح الإشارات
+OLD_KEYS = {"S": "BR", "N": "TL", "W": "BL", "E": "TR"}
 
 # حالة الأداة التفاعلية ومواقع المؤشر
 state = {
-    "active_zone": "N",
+    "active_zone": "BR",
     "drawing": False,
     "start_pt": (0, 0),
     "current_pt": (0, 0),
     # إحداثيات نسبية افتراضية [x1, y1, x2, y2]
     "norm_rois": {
-        "N": [0.28, 0.00, 0.72, 0.28],
-        "S": [0.28, 0.72, 0.72, 1.00],
-        "W": [0.00, 0.25, 0.25, 0.75],
-        "E": [0.75, 0.25, 1.00, 0.75],
+        "BR": [0.28, 0.72, 0.72, 1.00],
+        "TL": [0.28, 0.00, 0.72, 0.28],
+        "BL": [0.00, 0.25, 0.25, 0.75],
+        "TR": [0.75, 0.25, 1.00, 0.75],
     },
+    # أسماء الاتجاهات (عدّلها في zone_config.json كما تريد، وتظهر في لوحة الويب)
+    "labels": {"BR": "أسفل يمين", "TL": "أعلى يسار", "BL": "أسفل يسار", "TR": "أعلى يمين"},
     "yolo_counts": {},
     "saved": False
 }
@@ -69,7 +75,14 @@ def load_existing_config(path: str):
             with open(path, "r", encoding="utf-8") as f:
                 cfg = json.load(f)
             if "norm_rois" in cfg:
-                state["norm_rois"] = cfg["norm_rois"]
+                for k, v in cfg["norm_rois"].items():
+                    k = OLD_KEYS.get(k, k)
+                    if k in ZONE_COLORS:
+                        state["norm_rois"][k] = v
+                for k, v in cfg.get("labels", {}).items():
+                    k = OLD_KEYS.get(k, k)
+                    if k in ZONE_COLORS:
+                        state["labels"][k] = v
                 print(f"✅ تم استرجاع التحديدات السابقة من: {os.path.basename(path)}")
         except Exception as e:
             print(f"⚠️  تعذر قراءة الإعدادات السابقة: {e}")
@@ -90,12 +103,13 @@ def save_config(w: int, h: int, path: str):
         abs_rois[z] = {"x1": x1, "y1": y1, "x2": x2, "y2": y2}
 
     cfg = {
+        "labels": state["labels"],
         "norm_rois": state["norm_rois"],
         "rois": abs_rois,
         "calibrated_resolution": {"width": w, "height": h}
     }
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(cfg, f, indent=2)
+        json.dump(cfg, f, indent=2, ensure_ascii=False)
     state["saved"] = True
     print(f"\n✅ تم حفظ التحديد الجديد بنجاح في: {path}")
 
@@ -213,7 +227,7 @@ def run_calibrator(source, model_path="masar_visdrone_best_ncnn_model"):
 
     print("=" * 60)
     print("🖱️  دليل تعيير المناطق:")
-    print("  1- اضغط رقم الاتجاه: [1]=North, [2]=South, [3]=East, [4]=West")
+    print("  1- اضغط رقم المنطقة: [1]=BR أسفل يمين, [2]=TL أعلى يسار, [3]=BL أسفل يسار, [4]=TR أعلى يمين")
     print("  2- انقر واسحب بالماوس (Click & Drag) لرسم المربع المناسب.")
     print("  3- اضغط [Y] لتجربة فحص YOLO على المناطق المحددة.")
     print("  4- اضغط [S] لحفظ الإعدادات في zone_config.json.")
@@ -265,7 +279,7 @@ def run_calibrator(source, model_path="masar_visdrone_best_ncnn_model"):
         cv2.putText(disp, active_str, (10, 24),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.6, ZONE_COLORS[state["active_zone"]], 2, cv2.LINE_AA)
 
-        info_txt = "Press [1]=N [2]=S [3]=E [4]=W | Drag with Mouse | [Y]=YOLO [S]=Save [Q]=Quit"
+        info_txt = "Press [1]=BR [2]=TL [3]=BL [4]=TR | Drag with Mouse | [Y]=YOLO [S]=Save [Q]=Quit"
         cv2.putText(disp, info_txt, (260, 23),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.43, (220, 220, 220), 1, cv2.LINE_AA)
 
@@ -279,17 +293,8 @@ def run_calibrator(source, model_path="masar_visdrone_best_ncnn_model"):
         key = cv2.waitKey(30 if cap else 50) & 0xFF
         if key in (ord('q'), ord('Q'), 27):
             break
-        elif key == ord('1'):
-            state["active_zone"] = "N"
-            state["saved"] = False
-        elif key == ord('2'):
-            state["active_zone"] = "S"
-            state["saved"] = False
-        elif key == ord('3'):
-            state["active_zone"] = "E"
-            state["saved"] = False
-        elif key == ord('4'):
-            state["active_zone"] = "W"
+        elif key in ZONE_KEYS:
+            state["active_zone"] = ZONE_KEYS[key]
             state["saved"] = False
         elif key in (ord('y'), ord('Y')):
             run_yolo(frame_orig, model_path)
