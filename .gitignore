@@ -17,3 +17,9 @@ __pycache__/
 # Temporary outputs / recordings (optional)
 *.avi
 # traffic.mp4
+
+# Training / collection outputs
+runs/
+dataset_raw/
+docs/analysis/results.json
+*.json.tmp

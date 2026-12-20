@@ -1,7 +1,9 @@
+# ⚠️ ثبّت torch نسخة CPU أولاً (deploy/deploy.sh بيعملها لحاله).
+#    بدونها pip بينزّل torch مع مكتبات NVIDIA CUDA (أكثر من 2 جيجا) وهي ما بتشتغل على الريزبري أصلاً:
+#    pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 ultralytics>=8.3.0
+ncnn>=1.0.20240410     # تشغيل النموذج بصيغة NCNN (لازم تكون مثبتة قبل العرض: بدون إنترنت ultralytics ما بيقدر ينزّلها)
 opencv-python>=4.8.0
 numpy>=1.24.0
-lap>=0.5.12
-flask>=3.0.0
-pyserial>=3.5   
-yt-dlp
+pyserial>=3.5          # الاتصال بالأردوينو
+lap>=0.5.12            # للنسخة القديمة legacy/ فقط (model.track)

@@ -1,0 +1,19 @@
+# قالب خدمة systemd. لا تنسخه يدوياً: شغّل  bash deploy/deploy.sh install-service
+# وهو بيحط اسم المستخدم (__USER__) ومسار المشروع (__DIR__) لحاله.
+[Unit]
+Description=Masar Smart Traffic Controller
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=__DIR__
+ExecStart=__DIR__/venv/bin/python traffic_controller.py --camera 0 --serial auto --web --demo
+Restart=always
+RestartSec=5
+User=__USER__
+# صلاحية الكاميرا والأردوينو
+SupplementaryGroups=video dialout
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
