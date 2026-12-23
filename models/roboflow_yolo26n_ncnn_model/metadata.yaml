@@ -1,0 +1,17 @@
+description: Roboflow YOLO26n (trafic-_ai v1) converted ONNX->NCNN via pnnx, end2end top-k head removed (NMS done by Ultralytics)
+author: Roboflow / Ultralytics
+version: "8.4.55"
+license: AGPL-3.0 License (https://ultralytics.com/license)
+stride: 32
+task: detect
+batch: 1
+imgsz:
+- 640
+- 640
+names:
+  0: car
+args:
+  quantize: 16
+channels: 3
+end2end: false
+fixed_imgsz: 640

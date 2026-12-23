@@ -23,3 +23,7 @@ runs/
 dataset_raw/
 docs/analysis/results.json
 *.json.tmp
+
+# أسرار: مفتاح Roboflow ورابط الداتا
+.env
+models/roboflow_yolo26n/environment.json

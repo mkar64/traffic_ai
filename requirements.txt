@@ -3,6 +3,7 @@
 #    pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 ultralytics>=8.3.0
 ncnn>=1.0.20240410     # تشغيل النموذج بصيغة NCNN (لازم تكون مثبتة قبل العرض: بدون إنترنت ultralytics ما بيقدر ينزّلها)
+onnxruntime          # لتشغيل نموذج Roboflow (YOLO26 بصيغة ONNX)
 opencv-python>=4.8.0
 numpy>=1.24.0
 pyserial>=3.5          # الاتصال بالأردوينو

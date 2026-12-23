@@ -106,8 +106,10 @@ traffic_ai/
 │   └── traffic_lights/
 │       └── traffic_lights.ino     # كود الأردوينو (الأضواء + حماية التعارض)
 ├── models/
-│   ├── masar_visdrone_best_ncnn_model/   # النموذج المستخدم (NCNN FP16)
-│   └── masar_visdrone_best.pt            # النسخة الأصلية (PyTorch) لإعادة التدريب
+│   ├── masar_visdrone_best_ncnn_model/   # النموذج الافتراضي (YOLOv8n، NCNN FP16)
+│   ├── masar_visdrone_best.pt            # النسخة الأصلية (PyTorch) لإعادة التدريب
+│   ├── roboflow_yolo26n/weights.onnx     # نموذج Roboflow الجديد (YOLO26n، ONNX): للابتوب
+│   └── roboflow_yolo26n_ncnn_model/      # نفس نموذج Roboflow بصيغة NCNN FP16: للريزبري
 ├── tools/
 │   ├── zone_calibrator.py         # رسم مناطق الإشارات بالماوس
 │   ├── collect_dataset.py         # تصوير صور للداتا (تدريب النموذج)
@@ -287,6 +289,24 @@ python traffic_controller.py --video samples/test_intersection.mp4 --web --demo
 
   الرسومات بـ [docs/model_eval/](docs/model_eval/).
 - **حد الثقة 0.5، ليش؟** سيارات المجسّم بتطلع بثقة 0.8–0.95. كان الحد 0.15، فكان يقبل أشياء شكلها من فوق قريب لسيارة (زي الراس أو الإيد). على صور الداتا، 95% من السيارات فوق 0.5، فما بنخسر سيارات.
+### النموذج الجديد: YOLO26n من Roboflow (قيد التجربة)
+- **اتدرب بالكلاود على Roboflow** على 702 صورة جديدة (491 تدريب، 141 تحقق، 70 اختبار)، فيها سيارة الشرطة البيضا والسيارة البرتقالية اللي النموذج القديم كان ما يشوفهم.
+- **بيشتغل لوكال 100%:** نزّلنا ملف النموذج مرة وحدة، وما بيحتاج إنترنت ولا مفتاح API.
+- **حجمه ثابت على 640:** الكود بيعرف هاد لحاله، فما في داعي لـ `--imgsz`.
+- **نسختين:**
+  - `weights.onnx`: للابتوب، أسرع عليه.
+  - `roboflow_yolo26n_ncnn_model/`: للريزبري.
+    - **ليش عدّلنا عليه:** NCNN ما بيدعم آخر طبقة بالنموذج (`TopK`) اللي بتختار المربعات.
+    - **شو عملنا:** قصّيناها، وصار Ultralytics يعمل الاختيار (NMS) زي النموذج القديم.
+    - **الدقة ما تغيرت.**
+- **التقييم** (70 صورة اختبار): ONNX و NCNN نفس النتيجة: Precision 0.999، Recall 1.0، mAP50 0.995، mAP50-95 0.994. ولقى 60/60 من صور السيارات الصعبة.
+- **التشغيل:**
+  ```bash
+  python traffic_controller.py --camera 0 --web --show --demo --model models/roboflow_yolo26n/weights.onnx      # لابتوب
+  python traffic_controller.py --camera 0 --serial auto --web --demo --model models/roboflow_yolo26n_ncnn_model  # ريزبري
+  ```
+- **لسا ما قسنا سرعته على الـ Pi 4.**
+
 - **نقطة ضعف معروفة:** النموذج اتدرب على صور فيها سيارات بس، فما بيعرف شو "مش سيارة". لتقويته، ضيف 50–100 صورة للمجسّم بدون سيارات (فيها إيد، راس، أغراض) بملفات label فاضية، وأعد التدريب.
 
 ---
@@ -370,6 +390,7 @@ python tools/collect_dataset.py                                     # تصوير
 6. **لوحة الويب (`--web`):** خفيفة، بدون Flask. فيها بث الكاميرا ووضع يدوي احتياطي.
 7. **`--demo`:** أوقات قصيرة للعرض.
 8. **حد الثقة 0.5 بدل 0.15، ودقة 512 بدل 640:** عشان ما يعتبر الراس أو الإيد سيارة. والنموذج مدرّب على 512 أصلاً.
+9. **نموذج Roboflow YOLO26n (للتجربة):** نسخة ONNX ونسخة NCNN. الكود وأداة `test_all_detections.py` صاروا يقرأوا حجم الصورة الثابت (640) من النموذج لحالهم. وزدنا `onnxruntime` على `requirements.txt`.
 9. **ملف واحد بدل نسختين:** انحذفت نسخة RPi4، وصار فيه `--imgsz 320` إذا احتجت جهاز أضعف.
 10. **ترتيب المشروع:**
     - الملفات صارت بمجلدات: `config/` `web/` `models/` `tools/` `deploy/` `docs/` `legacy/`.

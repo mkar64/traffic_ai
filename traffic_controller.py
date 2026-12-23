@@ -733,6 +733,26 @@ class FrameGrabber:
 # =====================================================================
 # استدلال نموذج الذكاء الاصطناعي على المناطق (AI Zone Inference)
 # =====================================================================
+def onnx_input_size(model_path: str):
+    """إذا النموذج حجم إدخاله ثابت بترجع الحجم (مثلاً 640)، غير هيك None.
+    - ملف .onnx: بنقرأ الحجم من الملف نفسه.
+    - مجلد NCNN فيه fixed_imgsz بـ metadata.yaml (زي roboflow_yolo26n_ncnn_model)."""
+    meta = os.path.join(model_path, "metadata.yaml")
+    if os.path.isdir(model_path) and os.path.exists(meta):
+        for line in open(meta, encoding="utf-8"):
+            if line.startswith("fixed_imgsz:"):
+                return int(line.split(":")[1])
+        return None
+    if not model_path.endswith(".onnx"):
+        return None
+    try:
+        import onnxruntime as ort
+        h = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"]).get_inputs()[0].shape[2]
+        return h if isinstance(h, int) else None
+    except Exception:
+        return None
+
+
 def detect_zones(frame, model, splitter: ZoneSplitter, imgsz: int = IMGSZ, conf: float = CONF):
     """
     تشغيل نموذج YOLO مرة واحدة على الإطار كاملاً، ثم تحديد المنطقة (BR/TL/BL/TR)
@@ -937,7 +957,7 @@ def main():
     parser.add_argument("--web",      action="store_true",        help="تشغيل لوحة الويب (web/live.html)")
     parser.add_argument("--web-port", type=int,   default=8000,   help="منفذ لوحة الويب")
     parser.add_argument("--demo",     action="store_true",        help="أوقات قصيرة للعرض أمام الحكام")
-    parser.add_argument("--imgsz",    type=int,   default=IMGSZ,  help="دقة الاستدلال (512 افتراضياً، 320 أسرع على RPi 4)")
+    parser.add_argument("--imgsz",    type=int,   default=None,   help="دقة الاستدلال (512 افتراضياً، 320 أسرع على RPi 4؛ نموذج ONNX بياخد دقته الثابتة لحاله)")
     parser.add_argument("--conf",     type=float, default=CONF,   help="أقل ثقة لاعتبارها سيارة (0.5 افتراضياً)")
     args = parser.parse_args()
 
@@ -954,6 +974,12 @@ def main():
     print(f"🔄 جاري تحميل النموذج: {model_path}...")
     model = YOLO(model_path, task="detect")
     print("✅ تم تحميل النموذج بنجاح.")
+
+    # نموذج ONNX من Roboflow حجم إدخاله ثابت (مثلاً 640)، فلازم نستخدم نفس الحجم
+    fixed = onnx_input_size(model_path)
+    if fixed and args.imgsz not in (None, fixed):
+        print(f"⚠️  النموذج ONNX ثابت على {fixed}، تجاهلنا --imgsz {args.imgsz}")
+    args.imgsz = fixed or args.imgsz or IMGSZ
 
     # 2. تهيئة مصدر الفيديو
     src = args.video if args.video else args.camera

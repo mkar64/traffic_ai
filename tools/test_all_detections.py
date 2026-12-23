@@ -93,7 +93,7 @@ def main():
     parser.add_argument("--image", type=str, default="", help="مسار صورة")
     parser.add_argument("--model", type=str, default="models/masar_visdrone_best_ncnn_model", help="مجلد النموذج")
     parser.add_argument("--conf", type=float, default=0.15, help="حد الثقة الأدنى (0.0 - 1.0)")
-    parser.add_argument("--imgsz", type=int, default=512, help="حجم صورة الإدخال للنموذج")
+    parser.add_argument("--imgsz", type=int, default=None, help="حجم صورة الإدخال (512 افتراضياً؛ نموذج Roboflow بياخد 640 لحاله)")
     parser.add_argument("--no-show", action="store_true", help="تعطيل نافذة العرض والاكتفاء بالطرفية")
     args = parser.parse_args()
 
@@ -103,7 +103,10 @@ def main():
         sys.exit(1)
 
     model = YOLO(model_path, task="detect")
-    print(f"✅ تم تحميل النموذج: {model_path}")
+    sys.path.insert(0, BASE_DIR)
+    from traffic_controller import onnx_input_size  # نفس منطق الكود الأساسي للحجم الثابت
+    args.imgsz = onnx_input_size(model_path) or args.imgsz or 512
+    print(f"✅ تم تحميل النموذج: {model_path}  (imgsz={args.imgsz}, conf={args.conf})")
     print(f"📋 الأصناف المدعومة ({len(model.names)}): {dict(model.names)}")
 
     win = "All YOLO Detections - [Q] Quit"
