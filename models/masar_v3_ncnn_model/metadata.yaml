@@ -1,0 +1,19 @@
+description: Ultralytics masar_v3 model trained on dataset_v3.yaml
+author: Ultralytics
+date: "2026-12-24T12:31:05.973382+02:00"
+version: "8.4.216"
+license: AGPL-3.0 License (https://ultralytics.com/license)
+docs: https://docs.ultralytics.com
+stride: 32
+task: detect
+head: Detect
+batch: 1
+imgsz:
+- 512
+- 512
+names:
+  0: car
+args:
+  quantize: 16
+channels: 3
+end2end: false

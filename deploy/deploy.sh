@@ -44,8 +44,8 @@ echo "✅ المتطلبات مثبتة"
 # 5. التحقق من النموذج والإعدادات
 echo ""
 echo "🔍 [5/5] التحقق من الملفات..."
-if [ -f "models/masar_visdrone_best_ncnn_model/model.ncnn.bin" ]; then
-    echo "✅ النموذج موجود: models/masar_visdrone_best_ncnn_model/"
+if [ -f "models/masar_v3_ncnn_model/model.ncnn.bin" ]; then
+    echo "✅ النموذج موجود: models/masar_v3_ncnn_model/"
 else
     echo "⚠️  النموذج غير موجود في models/ — تأكد من رفعه على GitHub أو نسخه يدوياً"
 fi

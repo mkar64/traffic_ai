@@ -7,7 +7,7 @@
   python tools/test_yolo_boxes.py --camera 0
   python tools/test_yolo_boxes.py --video samples/test_intersection.mp4
   python tools/test_yolo_boxes.py --image صورة.jpg
-  python tools/test_yolo_boxes.py --camera 0 --model models/masar_visdrone_best_ncnn_model
+  python tools/test_yolo_boxes.py --camera 0 --model models/masar_v3_ncnn_model
 """
 
 import os
@@ -67,7 +67,7 @@ def main():
     parser.add_argument("--camera", type=int, default=0, help="رقم الكاميرا")
     parser.add_argument("--video", type=str, default="", help="مسار ملف فيديو")
     parser.add_argument("--image", type=str, default="", help="مسار صورة")
-    parser.add_argument("--model", type=str, default="models/masar_visdrone_best_ncnn_model", help="مجلد النموذج")
+    parser.add_argument("--model", type=str, default="models/masar_v3_ncnn_model", help="مجلد النموذج")
     parser.add_argument("--conf", type=float, default=0.15, help="حد الثقة الأدنى (0.0 - 1.0)")
     parser.add_argument("--imgsz", type=int, default=512, help="حجم صورة الإدخال للنموذج")
     args = parser.parse_args()

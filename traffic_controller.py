@@ -44,7 +44,7 @@ from ultralytics import YOLO
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 WEB_PAGE = os.path.join(BASE_DIR, "web", "live.html")
 ZONE_CONFIG = os.path.join(BASE_DIR, "config", "zone_config.json")
-DEFAULT_MODEL = "models/masar_visdrone_best_ncnn_model"
+DEFAULT_MODEL = "models/masar_v3_ncnn_model"
 
 IMGSZ = 512   # أبعاد الاستدلال: النموذج مدرّب ومُصدّر على 512 (أكبر من هيك ما بيفيد)
 CONF  = 0.5   # أقل ثقة لنعتبرها سيارة. سيارات المجسّم بتطلع 0.8–0.95، فـ 0.5 بترفض الأشياء الشبيهة (راس، إيد...)
