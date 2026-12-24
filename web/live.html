@@ -155,6 +155,7 @@
           <label>Max green to pass waiting cars (s)<input type="number" step="1" data-s="max_green"></label>
           <label>Decide every (s)<input type="number" step="0.5" data-s="decide_every"></label>
           <label>Switch when other side has N more cars<input type="number" step="1" data-s="margin"></label>
+          <label>Congested road = this many cars<input type="number" step="1" data-s="jam"></label>
           <label>Yellow (s)<input type="number" step="0.5" data-s="yellow"></label>
           <label>All red (s)<input type="number" step="0.5" data-s="all_red"></label>
           <label>Seconds per car<input type="number" step="0.5" data-s="headway"></label>
@@ -173,6 +174,7 @@
           <li>After that, no turns: <b>every second</b> it counts the cars on each pair.</li>
           <li>The red pair has <b>N more cars</b> than the green pair → switch to it.</li>
           <li>The green pair is empty and the red pair has cars → switch.</li>
+          <li><b>Congested</b>: a road with <b>jam</b> cars or more (4 on this model). If the red pair is congested and the green pair is not → switch (after min green).</li>
           <li>Otherwise the green stays where it is.</li>
           <li>After all red, the green goes to whichever pair has more cars at that moment.</li>
           <li>Safety: every switch goes green → yellow → all red, so cars inside the intersection can leave.</li>
@@ -541,7 +543,9 @@ function render(s) {
   drawLights(s.lamps);
   drawQueues(s.queues);
   for (const r of ROADS) {
-    document.getElementById("q-" + r).textContent = s.queues[r];
+    const q = document.getElementById("q-" + r);
+    q.textContent = s.queues[r] + (s.queues[r] >= s.settings.jam ? " 🚦 congested" : "");
+    q.style.color = s.queues[r] >= s.settings.jam ? "#e5484d" : "";
     const i = s.lamps[r].findIndex(Boolean);
     document.getElementById("dot-" + r).style.background = i < 0 ? "#555" : LAMP_ON["RYG"[i]];
   }
@@ -558,7 +562,7 @@ function render(s) {
   for (const p of ["A", "B"]) {
     const x = s.pairs[p];
     document.getElementById("pw-" + p).textContent = x.waited ? `${x.waited.toFixed(0)} s` : "–";
-    document.getElementById("ps-" + p).textContent = x.cars;
+    document.getElementById("ps-" + p).textContent = x.cars + (x.jammed ? " (congested)" : "");
     document.getElementById("bar-" + p).style.flexGrow = total ? x.cars : 1;
   }
 

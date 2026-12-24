@@ -72,6 +72,7 @@ NORMAL_SETTINGS = {
     "max_green": 40.0,    # أطول وقت لتمرير السيارات التي كانت تنتظر
     "decide_every": 1.0,  # كل كم ثانية تقرر الخوارزمية
     "margin": 2.0,        # كم سيارة زيادة يحتاج الطرف الأحمر ليأخذ الأخضر
+    "jam": 4.0,           # طريق فيه هالعدد أو أكثر = مزدحم (المجسّم صغير، فـ 4 سيارات ازدحام)
     "max_wait": 120.0,    # أطول انتظار على الأحمر لطريق فيه سيارات
     "yellow": 3.0,
     "all_red": 2.0,
@@ -82,7 +83,7 @@ NORMAL_SETTINGS = {
 DEMO_SETTINGS = dict(NORMAL_SETTINGS, min_green=3.0, max_green=10.0, max_wait=20.0,
                      yellow=2.0, all_red=1.0, headway=1.5, start_lost=1.0)
 SETTING_LIMITS = {
-    "min_green": (1, 120), "max_green": (1, 300), "decide_every": (0.5, 10), "margin": (1, 50),
+    "min_green": (1, 120), "max_green": (1, 300), "decide_every": (0.5, 10), "margin": (1, 50), "jam": (1, 50),
     "max_wait": (5, 300), "yellow": (1, 10), "all_red": (0, 10),
     "headway": (0.5, 10), "start_lost": (0, 10),
 }
@@ -216,6 +217,7 @@ class IntersectionController:
         R2 لم يمرّ أقل أخضر (min_green)              → ابقَ
         R3 الزوج الأخضر فرغ                          → بدّل
         R4 الزوج الآخر انتظر max_wait               → بدّل
+        R4b الزوج الآخر مزدحم (طريق فيه jam سيارة) والأخضر مش مزدحم → بدّل
         R5 لم ينتهِ وقت تمرير السيارات المنتظرة       → ابقَ
         R6 الزوج الآخر أكثر بـ margin سيارة أو أكثر   → بدّل
         R7 غير ذلك                                   → ابقَ
@@ -254,6 +256,10 @@ class IntersectionController:
         self.party_start = 0.0
 
     # ---------------------------------------------------------- helpers
+    def jammed(self, pair):
+        """الزوج مزدحم إذا أي طريق فيه عنده jam سيارة أو أكثر."""
+        return any(self.queues[r] >= int(self.settings["jam"]) for r in PAIRS[pair])
+
     def demand(self, pair):
         """مجموع السيارات المنتظرة على طريقي الزوج."""
         return sum(self.queues[r] for r in PAIRS[pair])
@@ -378,6 +384,10 @@ class IntersectionController:
             elif self.waited(other) >= s["max_wait"]:                           # R4
                 self.forced_next = other
                 self._go("YELLOW", f"Pair {other} waited {s['max_wait']:g} s: switching")
+            elif self.jammed(other) and not self.jammed(p):                    # R4b
+                self.forced_next = other
+                self._go("YELLOW", f"Pair {other} is congested ({theirs} cars, a road has "
+                                   f"{int(s['jam'])}+), pair {p} is not: switching")
             elif el < self.planned:                                             # R5
                 self.reason = (f"Pair {p} green: passing the {self.planned_cars} cars that were waiting "
                                f"({self.planned - el:.0f} s more), {theirs} waiting on pair {other}")
@@ -508,7 +518,8 @@ class IntersectionController:
                 "camera_counts": dict(self.camera_counts),
                 "passed": dict(self.passed),
                 "pairs": {p: {"cars": self.demand(p), "label": self.pair_label(p),
-                              "waited": round(self.waited(p), 1)} for p in PAIRS},
+                              "waited": round(self.waited(p), 1),
+                              "jammed": self.jammed(p)} for p in PAIRS},
                 "settings": dict(self.settings),
                 "roads": {r: dict(ROAD_INFO[r], name=self.labels[r]) for r in ROADS},
             }
@@ -541,7 +552,10 @@ class IntersectionController:
             for k, v in values.items():
                 if k in SETTING_LIMITS:
                     lo, hi = SETTING_LIMITS[k]
-                    self.settings[k] = max(lo, min(hi, float(v)))
+                    v = float(v)
+                    if k in ("jam", "margin"):
+                        v = float(round(v))   # عدد سيارات: رقم صحيح، عشان الويب والخوارزمية يتفقوا
+                    self.settings[k] = max(lo, min(hi, v))
             if self.settings["max_green"] < self.settings["min_green"]:
                 self.settings["max_green"] = self.settings["min_green"]
             if self.settings["max_wait"] < self.settings["min_green"]:
@@ -560,8 +574,9 @@ class IntersectionController:
 class ArduinoLink:
     """يرسل ألوان الإشارات للأردوينو (arduino/traffic_lights/traffic_lights.ino)."""
 
-    def __init__(self, port):
+    def __init__(self, port, auto=False):
         self.port = port
+        self.auto = auto              # --serial auto: دوّر على المنفذ من جديد عند كل إعادة اتصال
         self.ser = None
         self.connected = False
         self.last_reply = ""
@@ -573,6 +588,14 @@ class ArduinoLink:
 
     def _open(self):
         self.last_try = time.monotonic()
+        if self.ser is not None:          # سكّر المنفذ القديم قبل ما نفتح من جديد
+            try:
+                self.ser.close()
+            except Exception:
+                pass
+            self.ser = None
+        if self.auto:                     # الكيبل رجع باسم ثاني؟ (ttyACM0 → ttyACM1)
+            self.port = find_arduino_port() or self.port
         try:
             import serial
             self.ser = serial.Serial(self.port, 9600, timeout=0.2)
@@ -1012,7 +1035,7 @@ def main():
             print("⚠️  لم يُعثر على أردوينو: الإشارات على الويب فقط.")
         else:
             print(f"🔌 جاري الاتصال بالأردوينو على {port} ...")
-            arduino = ArduinoLink(port)
+            arduino = ArduinoLink(port, auto=(args.serial == "auto"))
             print("✅ الأردوينو متصل." if arduino.connected else
                   f"⚠️  تعذر فتح {port}: {arduino.error} (سأعيد المحاولة كل 3 ث)")
 
