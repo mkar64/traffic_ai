@@ -1,0 +1,1116 @@
+/* تنسيق صفحة مسار. ترتيب القواعد مهم: الأقسام الأخيرة (الشاشات الصغيرة والإنجليزية) تعدّل على ما قبلها. */
+
+/* الألوان والخطوط: غيّرها من هنا لتتغير في الصفحة كلها */
+:root {
+  --milk: #fff9ec;
+  --cream: #fff0d3;
+  --custard: #f9e0ae;
+  --apricot: #f8d2ac;
+  --pistachio: #e0e4be;
+  --toffee: #d9b27c;
+  /* النصوص والخطوط الفاصلة */
+  --ink: #33204a;
+  --ink2: #665270;
+  --line: #e6cfa4;
+  /* ألوان الإشارة */
+  --red: #e0524a;
+  --amber: #efa52b;
+  --green: #3fa46a;
+  --display: "Lalezar", "Baloo Bhaijaan 2", system-ui, sans-serif;
+  --body: "Vazirmatn Variable", "Vazirmatn", system-ui, sans-serif;
+}
+
+/* ==========================================================
+   الأساسيات: الخطوط والعناوين والروابط والأزرار
+   ========================================================== */
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--milk);
+  color: var(--ink);
+  font: 400 18px/1.9 var(--body);
+  overflow-x: hidden;
+}
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+h2 {
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 1.2;
+}
+h3 {
+  font-size: 26px;
+}
+a {
+  color: var(--ink);
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--toffee);
+}
+a:hover {
+  text-decoration-color: var(--ink);
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+img,
+svg {
+  display: block;
+}
+.wrap {
+  width: min(1160px, 100% - 48px);
+  margin-inline: auto;
+}
+.lead {
+  font-size: 20px;
+  color: var(--ink2);
+  max-width: 62ch;
+  margin-top: 16px;
+}
+.muted {
+  color: var(--ink2);
+}
+section {
+  position: relative;
+  padding: 112px 0;
+  scroll-margin-top: 40px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 10px 28px;
+  border-radius: 16px;
+  border: 2px solid var(--ink);
+  font: 600 18px/1.4 var(--body);
+  text-decoration: none;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.btn.full,
+.btn:hover {
+  background: var(--ink);
+  color: var(--milk);
+}
+.btn.full:hover {
+  background: #4b3368;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* ==========================================================
+   الشريط العلوي وزر القائمة
+   ========================================================== */
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  transition: background 0.25s;
+}
+.bar.on {
+  background: var(--cream);
+}
+.bar .wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 76px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 32px/1 var(--display);
+  text-decoration: none;
+}
+.burger {
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ink);
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+  gap: 6px;
+}
+.burger i {
+  display: block;
+  width: 24px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--milk);
+  transition: transform 0.2s;
+}
+.burger:hover i:nth-child(2) {
+  transform: scaleX(0.6);
+}
+.menu {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--custard);
+  color: var(--ink);
+  overflow: auto;
+}
+/* القائمة تنفتح كدائرة تكبر من مكان الزر */
+.menu[open] {
+  animation: open 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes open {
+  from {
+    clip-path: circle(0 at 48px 38px);
+  }
+  to {
+    clip-path: circle(150% at 48px 38px);
+  }
+}
+.menu .wrap.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 76px;
+}
+.menu ul {
+  list-style: none;
+  padding: 36px 0 60px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 4px 48px;
+}
+.menu li a {
+  display: block;
+  padding: 10px 0;
+  font: 400 clamp(32px, 4.4vw, 54px)/1.35 var(--display);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+.menu li a:hover {
+  border-color: var(--ink);
+}
+.burger.x i {
+  grid-area: 1/1;
+}
+.burger.x i:first-child {
+  transform: rotate(45deg);
+}
+.burger.x i:last-child {
+  transform: rotate(-45deg);
+}
+
+/* ==========================================================
+   المشاهد المتحركة (تلال وبيوت) وواجهة الصفحة
+   ========================================================== */
+.scene {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(#fff3da, #fce6be);
+}
+.scene svg.l {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+[data-p],
+.l {
+  will-change: transform;
+}
+.hero {
+  padding: 0;
+}
+.hero .scene {
+  height: clamp(480px, 74svh, 760px);
+}
+.word {
+  position: absolute;
+  right: max(24px, (100vw - 1160px)/2);
+  top: calc(49% - 0.84em);
+  font-size: clamp(150px, min(27vw, 40svh), 390px);
+  line-height: 1;
+}
+.ground {
+  position: relative;
+  background: var(--milk);
+  padding: 20px 0 96px;
+}
+.ground .wrap {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 28px 72px;
+  align-items: end;
+}
+.ground h2 {
+  font-size: clamp(38px, 5.4vw, 72px);
+}
+.ground p {
+  font-size: 20px;
+  color: var(--ink2);
+}
+.ground .note {
+  grid-column: 1/-1;
+  font-size: 17px;
+  border-top: 2px solid var(--line);
+  padding-top: 20px;
+}
+.ground .note b {
+  color: var(--ink);
+}
+
+/* ==========================================================
+   رسم إشارة كبيرة (غير مستخدم حالياً في index.html)
+   ========================================================== */
+.light {
+  position: absolute;
+  bottom: -2px;
+  left: max(5vw, (100vw - 1240px)/2);
+  height: min(86%, 560px);
+  aspect-ratio: 200/470;
+}
+.light svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lens {
+  opacity: 0.16;
+  transition: opacity 0.25s;
+}
+.glow {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+[data-c="R"] .R,
+[data-c="Y"] .Y,
+[data-c="G"] .G {
+  opacity: 1;
+}
+.light output {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  translate: -50% 0;
+  white-space: nowrap;
+  background: var(--milk);
+  border-radius: 12px;
+  padding: 5px 14px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+/* ==========================================================
+   شبكة البطاقات المشتركة بين عدة أقسام (عنوان + نص)
+   ========================================================== */
+.pairs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 48px 80px;
+  margin-top: 60px;
+}
+.pairs p {
+  color: var(--ink2);
+  margin-top: 6px;
+}
+.pairs > div {
+  padding-top: 20px;
+  border-top: 2px solid var(--line);
+}
+
+/* ==========================================================
+   قسم «كيف يعمل النظام؟»
+   ========================================================== */
+.how {
+  background: var(--cream);
+}
+.path {
+  list-style: none;
+  padding: 0;
+  margin: 64px 0 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+  position: relative;
+}
+/* الشارع المرسوم خلف أرقام الخطوات */
+.path:before {
+  content: "";
+  position: absolute;
+  top: 27px;
+  inset-inline: 0;
+  height: 14px;
+  border-radius: 7px;
+  background:
+    repeating-linear-gradient(90deg, var(--milk) 0 18px, transparent 18px 34px) center/100% 2px no-repeat,
+    var(--toffee);
+}
+.path b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--milk);
+  font: 400 32px/1 var(--display);
+  padding-top: 4px;
+}
+.path h3 {
+  margin: 22px 0 6px;
+}
+.path p {
+  font-size: 17px;
+  color: var(--ink2);
+}
+.rules {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 32px 72px;
+  margin-top: 88px;
+  align-items: start;
+}
+.rules ul {
+  padding: 0;
+  list-style: none;
+}
+.rules li {
+  padding: 16px 0;
+  border-bottom: 2px solid var(--line);
+  font-size: 19px;
+}
+.rules li:first-child {
+  padding-top: 0;
+}
+.safe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 64px;
+  padding: 0;
+  list-style: none;
+}
+.safe li {
+  flex: 1 1 200px;
+  padding: 18px 22px;
+  border-radius: 14px;
+  background: var(--milk);
+  font-weight: 600;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.safe i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex: none;
+}
+.sum {
+  margin-top: 20px;
+  max-width: 75ch;
+}
+.result {
+  margin-top: 80px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 64px;
+  align-items: end;
+}
+.big {
+  font: 400 clamp(60px, 8vw, 104px)/1 var(--display);
+  display: block;
+}
+.result p {
+  max-width: 52ch;
+  flex: 1 1 380px;
+  color: var(--ink2);
+}
+
+/* ==========================================================
+   المحاكي: قسم «جرّب الإشارة بنفسك»
+   ========================================================== */
+.sim {
+  background: var(--pistachio);
+}
+.simgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 48px;
+  margin-top: 48px;
+  align-items: start;
+}
+.simgrid > svg {
+  width: 100%;
+  height: auto;
+  border-radius: 28px;
+  background: #eff0d6;
+}
+/* أضواء الإشارة: كلها باهتة، وdata-c يحدد المضاء (R أحمر، Y أصفر، G أخضر) */
+.sg circle {
+  opacity: 0.22;
+}
+.sg[data-c="R"] .R,
+.sg[data-c="Y"] .Y,
+.sg[data-c="G"] .G {
+  opacity: 1;
+}
+.now {
+  min-height: 128px;
+}
+#phase {
+  font: 400 32px/1.3 var(--display);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#phase:before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--red);
+  flex: none;
+}
+#phase[data-c="G"]:before {
+  background: var(--green);
+}
+#phase[data-c="Y"]:before {
+  background: var(--amber);
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 2px solid #c9cf9d;
+}
+.step span {
+  flex: 1;
+}
+.step output {
+  font: 400 30px/1 var(--display);
+  min-width: 44px;
+  text-align: center;
+}
+.step button {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  border: 2px solid var(--ink);
+  background: none;
+  color: var(--ink);
+  font: 600 24px/1 var(--body);
+  cursor: pointer;
+}
+.step button:hover {
+  background: var(--ink);
+  color: var(--milk);
+}
+.sim .row {
+  margin-top: 20px;
+  gap: 10px;
+}
+.sim .btn {
+  min-height: 46px;
+  padding: 6px 16px;
+  font-size: 16px;
+  border-radius: 14px;
+}
+.opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  margin-top: 20px;
+  font-size: 17px;
+}
+.opts label {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.opts input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ink);
+  margin: 0;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+legend {
+  float: right;
+  margin-left: 12px;
+  padding: 0;
+}
+
+/* ==========================================================
+   قسم الإسعاف
+   ========================================================== */
+.amb {
+  background: var(--milk);
+}
+.amb .wrap {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 56px 80px;
+  align-items: start;
+}
+.line {
+  list-style: none;
+  padding: 0;
+  margin: 44px 0 0;
+  counter-reset: n;
+}
+.line li {
+  counter-increment: n;
+  position: relative;
+  padding: 0 68px 28px 0;
+  font-size: 19px;
+}
+/* رقم الخطوة داخل دائرة، والخط الواصل بين الخطوات تحته */
+.line li:before {
+  content: counter(n);
+  position: absolute;
+  right: 0;
+  top: -2px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--apricot);
+  display: grid;
+  place-items: center;
+  font: 400 24px/1 var(--display);
+  padding-top: 3px;
+  z-index: 1;
+}
+.line li:not(:last-child):after {
+  content: "";
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  bottom: -10px;
+  width: 4px;
+  background: var(--apricot);
+}
+.line li:last-child:before {
+  background: var(--ink);
+  color: var(--milk);
+}
+.aside {
+  background: var(--apricot);
+  border-radius: 28px;
+  padding: 36px;
+}
+.aside p {
+  margin-top: 10px;
+}
+
+/* ==========================================================
+   قسم الأرقام وقسم فلسطين
+   ========================================================== */
+.num {
+  background: var(--custard);
+  padding-bottom: 0;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 56px 40px;
+  margin-top: 60px;
+}
+/* أول 3 أرقام في صف، والباقي رقمان في كل صف */
+.stats > div {
+  grid-column: span 2;
+}
+.stats > div:nth-child(n + 4) {
+  grid-column: span 3;
+}
+.stats b,
+.pal b {
+  display: block;
+  font-weight: 600;
+  font-size: 20px;
+  margin-top: 6px;
+}
+.stats small {
+  font-size: 16px;
+  color: var(--ink2);
+}
+.band {
+  height: clamp(360px, 42vw, 680px);
+  background: var(--custard);
+}
+.band h2 {
+  position: absolute;
+  inset-inline: 0;
+  top: 16%;
+  text-align: center;
+  font-size: clamp(56px, 9vw, 130px);
+}
+.pale {
+  background: var(--pistachio);
+  padding-top: 24px;
+}
+.pal {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px 40px;
+  margin-top: 52px;
+}
+.pale .sum {
+  padding-top: 28px;
+  margin-top: 52px;
+  border-top: 2px solid #c9cf9d;
+  max-width: none;
+}
+
+/* ==========================================================
+   قسم تطبيق مسار
+   ========================================================== */
+.app .cols {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 64px;
+  margin-top: 20px;
+  align-items: center;
+}
+.app .pairs {
+  grid-template-columns: 1fr 1fr;
+  gap: 28px 36px;
+  margin-top: 36px;
+}
+.app .pairs h3 {
+  font-size: 24px;
+}
+.app .pairs p {
+  font-size: 17px;
+}
+.phones {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  align-items: center;
+  padding: 60px 0;
+}
+.phones img {
+  width: 33%;
+  max-width: 190px;
+  height: auto;
+  border-radius: 26px;
+  border: 6px solid var(--ink);
+  background: var(--ink);
+}
+.phones img:nth-child(1) {
+  rotate: 3deg;
+}
+.phones img:nth-child(3) {
+  rotate: -3deg;
+}
+.phones img:nth-child(2) {
+  width: 37%;
+  max-width: 212px;
+  z-index: 1;
+}
+.link {
+  margin-top: 72px;
+  padding: 40px;
+  border-radius: 28px;
+  background: var(--cream);
+}
+.link ol {
+  padding: 0 24px 0 0;
+  margin-top: 14px;
+  columns: 2;
+  column-gap: 56px;
+}
+.link li {
+  padding: 6px 0;
+  break-inside: avoid;
+}
+
+/* ==========================================================
+   أين استُخدمت الفكرة، وجدول المقارنة
+   ========================================================== */
+.where {
+  background: var(--cream);
+}
+.tbl {
+  margin-top: 44px;
+  overflow-x: auto;
+  border-radius: 24px;
+  background: var(--cream);
+}
+table {
+  width: 100%;
+  min-width: 700px;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 16px 22px;
+  text-align: right;
+  border-bottom: 2px solid var(--milk);
+  font-size: 17px;
+  line-height: 1.6;
+}
+th {
+  font: 400 23px/1.3 var(--display);
+}
+td:nth-child(n + 2):nth-child(-n + 3) {
+  color: var(--ink2);
+}
+th:last-child,
+td:last-child {
+  background: var(--pistachio);
+  font-weight: 600;
+}
+
+/* ==========================================================
+   لماذا يناسب فلسطين؟
+   ========================================================== */
+.fit {
+  background: var(--apricot);
+}
+.fit .pairs > div {
+  border-color: #e3b283;
+}
+
+/* ==========================================================
+   الأسئلة الشائعة
+   ========================================================== */
+.faq .wrap {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr;
+  gap: 40px 72px;
+}
+details {
+  border-bottom: 2px solid var(--line);
+}
+summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 20px 0;
+  font: 400 25px/1.4 var(--display);
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:after {
+  content: "+";
+  font: 500 30px/1 var(--body);
+}
+details[open] summary:after {
+  content: "−";
+}
+details p {
+  padding: 0 0 24px;
+  color: var(--ink2);
+  max-width: 62ch;
+}
+
+/* ==========================================================
+   الفريق وأسفل الصفحة
+   ========================================================== */
+.team {
+  background: var(--custard);
+  padding: 88px 0 0;
+  text-align: center;
+}
+.team p.names {
+  font: 400 clamp(30px, 4.6vw, 58px)/1.4 var(--display);
+}
+.team .scene {
+  height: clamp(300px, 36vw, 620px);
+  margin-top: 20px;
+  background: none;
+}
+footer {
+  background: var(--pistachio);
+  padding: 48px 0 64px;
+  font-size: 16px;
+}
+footer h2 {
+  font-size: 26px;
+  margin: 28px 0 8px;
+}
+footer ul {
+  padding: 0 20px 0 0;
+}
+
+/* ==========================================================
+   الشاشات الصغيرة (تابلت وموبايل)
+   ========================================================== */
+@media (max-width: 900px) {
+  section {
+    padding: 80px 0;
+  }
+  .ground .wrap,
+  .rules,
+  .simgrid,
+  .amb .wrap,
+  .app .cols,
+  .faq .wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .path {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  /* الشارع يصبح عمودياً */
+  .path:before {
+    inset: 0 27px 40px auto;
+    width: 14px;
+    height: auto;
+    background:
+      repeating-linear-gradient(var(--milk) 0 18px, transparent 18px 34px) center/2px 100% no-repeat,
+      var(--toffee);
+  }
+  .path li {
+    padding-right: 92px;
+    position: relative;
+    min-height: 68px;
+  }
+  .path b {
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+  .path h3 {
+    margin-top: 0;
+  }
+  .stats > div,
+  .stats > div:nth-child(n + 4) {
+    grid-column: span 6;
+  }
+  .stats {
+    gap: 36px;
+  }
+  .pal {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .link ol {
+    columns: 1;
+  }
+  .link {
+    padding: 28px;
+  }
+  .hero .scene {
+    height: max(460px, 66svh);
+  }
+  .word {
+    font-size: min(39vw, 300px);
+    top: calc(38% - 0.84em);
+  }
+  .light {
+    height: 52%;
+    left: 20px;
+  }
+  .light output {
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 2px 8px;
+    bottom: 9px;
+  }
+  .hero,
+  .num,
+  .pale,
+  .team {
+    padding-block: 0;
+  }
+  .num {
+    padding: 80px 0 0;
+  }
+  .pale {
+    padding: 24px 0 80px;
+  }
+  .team {
+    padding-top: 72px;
+  }
+}
+@media (max-width: 560px) {
+  .app .pairs {
+    grid-template-columns: 1fr;
+  }
+  body {
+    font-size: 17px;
+  }
+  .phones {
+    gap: 8px;
+  }
+  .phones img {
+    border-width: 4px;
+    border-radius: 18px;
+  }
+}
+/* احترام إعداد «تقليل الحركة» في جهاز الزائر */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* كلمة «بصراحة» في قسم التطبيق */
+.honest b {
+  color: var(--ink);
+}
+
+/* ==========================================================
+   زر اختيار اللغة
+   ========================================================== */
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lang {
+  display: flex;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--milk);
+  border: 2px solid var(--ink);
+}
+.lang button {
+  min-height: 44px;
+  padding: 2px 14px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: var(--ink);
+  font: 600 16px/1 var(--body);
+  cursor: pointer;
+}
+.lang [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--milk);
+}
+@media (max-width: 420px) {
+  .lang button {
+    padding-inline: 9px;
+    font-size: 15px;
+  }
+  .tools {
+    gap: 8px;
+  }
+  .brand {
+    font-size: 27px;
+  }
+}
+
+/* ==========================================================
+   النسخة الإنجليزية: عكس الاتجاه من اليسار لليمين
+   ========================================================== */
+[dir="ltr"] .word {
+  font-size: clamp(110px, min(20vw, 38svh), 330px);
+  right: auto;
+  left: max(24px, (100vw - 1160px)/2);
+}
+[dir="ltr"] :is(h1, h2, h3) {
+  line-height: 1.12;
+}
+[dir="ltr"] h2 {
+  line-height: 1.05;
+}
+[dir="ltr"] body {
+  line-height: 1.7;
+}
+[dir="ltr"] .menu[open] {
+  animation-name: open-ltr;
+}
+@keyframes open-ltr {
+  from {
+    clip-path: circle(0 at calc(100% - 48px) 38px);
+  }
+  to {
+    clip-path: circle(150% at calc(100% - 48px) 38px);
+  }
+}
+[dir="ltr"] .line li {
+  padding: 0 0 28px 68px;
+}
+[dir="ltr"] .line li:before {
+  right: auto;
+  left: 0;
+}
+[dir="ltr"] .line li:not(:last-child):after {
+  right: auto;
+  left: 20px;
+}
+[dir="ltr"] .link ol {
+  padding: 0 0 0 24px;
+}
+[dir="ltr"] footer ul {
+  padding: 0 0 0 20px;
+}
+[dir="ltr"] :is(th, td) {
+  text-align: left;
+}
+[dir="ltr"] legend {
+  float: left;
+  margin: 0 12px 0 0;
+}
+@media (max-width: 900px) {
+  [dir="ltr"] .word {
+    font-size: min(27vw, 240px);
+  }
+  [dir="ltr"] .path:before {
+    inset: 0 auto 40px 27px;
+  }
+  [dir="ltr"] .path li {
+    padding: 0 0 0 92px;
+  }
+  [dir="ltr"] .path b {
+    right: auto;
+    left: 0;
+  }
+}

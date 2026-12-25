@@ -1,417 +1,1075 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مسار | إشارة مرور ذكية</title>
-<meta name="claude:search" content="Bilingual Arabic and English website of the Masar project, a smart traffic light and navigation app from Palestine. Explains the algorithm, ambulance priority, figures and a comparison, with a live intersection where visitors add cars. Cream colors, with hills and stone houses that move on scroll. موقع مشروع مسار.">
-<meta name="description" content="مسار: نظام إشارات مرور ذكي يعطي الأخضر للاتجاه الأكثر سيارات ويفتح الطريق لسيارة الإسعاف بأمان، مع تطبيق ملاحة. مشروع طلابي فلسطيني.">
-<meta name="theme-color" content="#FFF0D3">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lalezar@5/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/vazirmatn@5/index.css">
-<style>:root{
---milk:#FFF9EC;--cream:#FFF0D3;--custard:#F9E0AE;--apricot:#F8D2AC;--pistachio:#E0E4BE;--toffee:#D9B27C;
---ink:#33204A;--ink2:#665270;--line:#E6CFA4;
---red:#E0524A;--amber:#EFA52B;--green:#3FA46A;
---display:'Lalezar','Baloo Bhaijaan 2',system-ui,sans-serif;--body:'Vazirmatn Variable','Vazirmatn',system-ui,sans-serif}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--milk);color:var(--ink);font:400 18px/1.9 var(--body);overflow-x:hidden}
-h1,h2,h3,p,ol,ul,dl,dd{margin:0}
-h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.3;text-wrap:balance}
-h2{font-size:clamp(36px,5vw,64px);line-height:1.2}
-h3{font-size:26px}
-a{color:var(--ink);text-underline-offset:5px;text-decoration-thickness:2px;text-decoration-color:var(--toffee)}
-a:hover{text-decoration-color:var(--ink)}
-:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:6px}
-img,svg{display:block}
-.wrap{width:min(1160px,100% - 48px);margin-inline:auto}
-.lead{font-size:20px;color:var(--ink2);max-width:62ch;margin-top:16px}
-.muted{color:var(--ink2)}
-section{position:relative;padding:112px 0;scroll-margin-top:40px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:10px 28px;border-radius:16px;border:2px solid var(--ink);font:600 18px/1.4 var(--body);text-decoration:none;background:none;color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
-.btn.full,.btn:hover{background:var(--ink);color:var(--milk)}
-.btn.full:hover{background:#4B3368}
-.row{display:flex;flex-wrap:wrap;gap:14px}
+  <head>
+    <!--
+  صفحة تعريف مشروع مسار
+  css/style.css        التنسيق كله
+  js/page.js           القائمة وحركة الخلفية مع التمرير
+  js/en.js             النصوص الإنجليزية (العربية مكتوبة هنا في الصفحة)
+  js/i18n.js           التبديل بين اللغتين
+  js/controller.js     خوارزمية الإشارة
+  js/simulator.js      رسم التقاطع وتشغيله
 
-/* header + burger */
-.bar{position:fixed;inset:0 0 auto;z-index:20;transition:background .25s}
-.bar.on{background:var(--cream)}
-.bar .wrap{display:flex;justify-content:space-between;align-items:center;height:76px}
-.brand{display:flex;align-items:center;gap:10px;font:400 32px/1 var(--display);text-decoration:none}
-.burger{width:52px;height:52px;border:0;border-radius:16px;background:var(--ink);cursor:pointer;display:grid;place-content:center;gap:6px}
-.burger i{display:block;width:24px;height:3px;border-radius:2px;background:var(--milk);transition:transform .2s}
-.burger:hover i:nth-child(2){transform:scaleX(.6)}
-.menu{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--custard);color:var(--ink);overflow:auto}
-.menu[open]{animation:open .4s cubic-bezier(.2,.8,.2,1)}
-@keyframes open{from{clip-path:circle(0 at 48px 38px)}to{clip-path:circle(150% at 48px 38px)}}
-.menu .wrap.top{display:flex;justify-content:space-between;align-items:center;height:76px}
-.menu ul{list-style:none;padding:36px 0 60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:4px 48px}
-.menu li a{display:block;padding:10px 0;font:400 clamp(32px,4.4vw,54px)/1.35 var(--display);text-decoration:none;border-bottom:2px solid transparent}
-.menu li a:hover{border-color:var(--ink)}
-.burger.x i{grid-area:1/1}.burger.x i:first-child{transform:rotate(45deg)}.burger.x i:last-child{transform:rotate(-45deg)}
+  لتغيير نص: عدّل العربي هنا، والإنجليزي في js/en.js عند نفس اسم data-i18n
+-->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>مسار | إشارة مرور ذكية</title>
+    <meta
+      name="claude:search"
+      content="Bilingual Arabic and English website of the Masar project, a smart traffic light and navigation app from Palestine. Explains the algorithm, ambulance priority, figures and a comparison, with a live intersection where visitors add cars. Cream colors, with hills and stone houses that move on scroll. موقع مشروع مسار."
+    />
+    <meta
+      name="description"
+      content="مسار: نظام إشارات مرور ذكي يعطي الأخضر للاتجاه الأكثر سيارات ويفتح الطريق لسيارة الإسعاف بأمان، مع تطبيق ملاحة. مشروع طلابي فلسطيني."
+    />
+    <meta name="theme-color" content="#FFF0D3" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lalezar@5/index.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/vazirmatn@5/index.css" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- رسومات مشتركة: تُعرَّف هنا مرة واحدة، وتُستخدم في المشاهد عبر <use href="#الاسم"> -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <!-- التلة البعيدة -->
+        <path
+          id="hill-far"
+          d="M-400 1500 L-400 388 -375 386 -350 383 -325 380 -300 376 -275 373 -250 371 -225 370 -200 370 -175 373 -150 377 -125 383 -100 390 -75 398 -50 406 -25 414 0 420 25 425 50 429 75 430 100 430 125 428 150 425 175 422 200 418 225 415 250 413 275 412 300 411 325 412 350 413 375 414 400 415 425 415 450 413 475 411 500 406 525 401 550 394 575 387 600 380 625 373 650 368 675 364 700 362 725 363 750 365 775 369 800 374 825 380 850 386 875 392 900 397 925 401 950 403 975 405 1000 405 1025 405 1050 404 1075 404 1100 404 1125 406 1150 408 1175 412 1200 416 1225 421 1250 426 1275 430 1300 433 1325 435 1350 435 1375 433 1400 428 1425 423 1450 416 1475 408 1500 400 1525 393 1550 387 1575 382 1600 379 1625 377 1650 377 1675 378 1700 380 1725 382 1750 384 1775 386 1800 386 1825 385 1850 384 1875 382 1900 380 1925 378 1950 377 1975 377 2000 378 L2000 1500Z"
+        />
+        <!-- التلة التي تحت البيوت -->
+        <path
+          id="hill-houses"
+          d="M-400 1500 L-400 475 -375 477 -350 479 -325 480 -300 481 -275 481 -250 480 -225 480 -200 479 -175 479 -150 479 -125 479 -100 480 -75 480 -50 481 -25 482 0 482 25 483 50 482 75 481 100 479 125 476 150 473 175 468 200 463 225 457 250 450 275 444 300 437 325 431 350 426 375 421 400 417 425 415 450 414 475 414 500 415 525 417 550 419 575 423 600 427 625 431 650 435 675 438 700 442 725 445 750 447 775 449 800 451 825 452 850 454 875 455 900 456 925 458 950 460 975 463 1000 466 1025 470 1050 474 1075 478 1100 483 1125 487 1150 491 1175 494 1200 496 1225 497 1250 497 1275 496 1300 494 1325 490 1350 486 1375 480 1400 475 1425 468 1450 462 1475 455 1500 450 1525 444 1550 440 1575 436 1600 433 1625 431 1650 430 1675 429 1700 429 1725 430 1750 430 1775 431 1800 431 1825 431 1850 431 1875 430 1900 430 1925 429 1950 428 1975 428 2000 427 L2000 1500Z"
+        />
+        <!-- التلة التي عليها الأشجار -->
+        <path
+          id="hill-trees"
+          d="M-400 1500 L-400 543 -375 539 -350 535 -325 531 -300 527 -275 524 -250 521 -225 519 -200 516 -175 515 -150 513 -125 512 -100 512 -75 511 -50 511 -25 511 0 511 25 510 50 510 75 510 100 510 125 509 150 509 175 508 200 507 225 507 250 506 275 505 300 505 325 504 350 504 375 505 400 506 425 507 450 508 475 511 500 513 525 516 550 520 575 524 600 528 625 532 650 537 675 542 700 546 725 550 750 554 775 558 800 561 825 563 850 565 875 567 900 567 925 568 950 567 975 566 1000 564 1025 562 1050 559 1075 557 1100 554 1125 551 1150 547 1175 544 1200 541 1225 538 1250 536 1275 533 1300 531 1325 530 1350 528 1375 527 1400 526 1425 525 1450 524 1475 523 1500 522 1525 521 1550 519 1575 518 1600 517 1625 515 1650 513 1675 511 1700 509 1725 507 1750 505 1775 503 1800 501 1825 499 1850 498 1875 497 1900 497 1925 497 1950 497 1975 498 2000 500 L2000 1500Z"
+        />
+        <!-- التلة الأمامية (لونها يتبع القسم الذي بعدها) -->
+        <path
+          id="hill-front"
+          d="M-400 1500 L-400 662 -375 662 -350 663 -325 665 -300 666 -275 669 -250 671 -225 674 -200 677 -175 680 -150 682 -125 685 -100 687 -75 689 -50 690 -25 691 0 691 25 691 50 691 75 689 100 688 125 687 150 685 175 683 200 682 225 681 250 680 275 679 300 678 325 678 350 678 375 677 400 677 425 677 450 676 475 676 500 675 525 673 550 671 575 669 600 667 625 664 650 662 675 659 700 657 725 655 750 653 775 652 800 651 825 651 850 652 875 652 900 654 925 656 950 658 975 660 1000 662 1025 664 1050 666 1075 668 1100 669 1125 671 1150 671 1175 672 1200 673 1225 673 1250 673 1275 673 1300 674 1325 675 1350 675 1375 677 1400 678 1425 680 1450 682 1475 684 1500 686 1525 688 1550 690 1575 691 1600 692 1625 693 1650 693 1675 692 1700 691 1725 689 1750 687 1775 685 1800 683 1825 680 1850 677 1875 675 1900 672 1925 670 1950 669 1975 667 2000 666 L2000 1500Z"
+        />
+        <!-- شجرة بعيدة -->
+        <g id="tree">
+          <path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#A88A5C" />
+          <g fill="#B4BC86">
+            <circle cx="-16" cy="-42" r="19" />
+            <circle cx="15" cy="-40" r="20" />
+            <circle cx="0" cy="-57" r="21" />
+          </g>
+        </g>
+        <!-- شجرة قريبة بلون أغمق -->
+        <g id="tree-front">
+          <path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#8F7350" />
+          <g fill="#9FA972">
+            <circle cx="-16" cy="-42" r="19" />
+            <circle cx="15" cy="-40" r="20" />
+            <circle cx="0" cy="-57" r="21" />
+          </g>
+        </g>
+        <!-- الشارع المتعرج مع خطه المتقطع -->
+        <g id="road">
+          <path
+            d="M700 800C760 700 1010 690 980 640C950 595 720 620 740 575C756 545 850 548 846 526"
+            fill="none"
+            stroke="#FFF9EC"
+            stroke-width="40"
+            stroke-linecap="round"
+          />
+          <path
+            d="M700 800C760 700 1010 690 980 640C950 595 720 620 740 575C756 545 850 548 846 526"
+            fill="none"
+            stroke="#D9B27C"
+            stroke-width="3"
+            stroke-dasharray="16 14"
+          />
+        </g>
+        <!-- قبة وشباك: أجزاء البيوت -->
+        <path id="dome" d="M0 0a17 17 0 0 1 34 0z" />
+        <path id="window" d="M0 0v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C" />
+      </defs>
+    </svg>
 
-/* parallax scenes */
-.scene{position:relative;overflow:hidden;background:linear-gradient(#FFF3DA,#FCE6BE)}
-.scene svg.l{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-[data-p],.l{will-change:transform}
-.hero{padding:0}
-.hero .scene{height:clamp(480px,74svh,760px)}
-.word{position:absolute;right:max(24px,(100vw - 1160px)/2);top:calc(49% - .84em);font-size:clamp(150px,min(27vw,40svh),390px);line-height:1}
-.ground{position:relative;background:var(--milk);padding:20px 0 96px}
-.ground .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:28px 72px;align-items:end}
-.ground h2{font-size:clamp(38px,5.4vw,72px)}
-.ground p{font-size:20px;color:var(--ink2)}
-.ground .note{grid-column:1/-1;font-size:17px;border-top:2px solid var(--line);padding-top:20px}
-.ground .note b{color:var(--ink)}
+    <!-- الشريط العلوي: الشعار واللغة وزر القائمة -->
+    <header class="bar">
+      <div class="wrap">
+        <a class="brand" href="#top">
+          <svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true">
+            <path d="M15 38C11 28 0 24 0 14a15 15 0 0 1 30 0c0 10-11 14-15 24z" fill="#33204A" />
+            <path d="M12 23c0-6 7-5 7-10 0-3-2-4-4-4" fill="none" stroke="#FFF0D3" stroke-width="4" stroke-linecap="round" />
+          </svg>
+          <span data-i18n="brand">مسار</span>
+        </a>
+        <div class="tools">
+          <div class="lang" role="group" aria-label="اللغة" data-i18n-aria="lang">
+            <button type="button" data-lang="ar" lang="ar" aria-pressed="true">العربية</button>
+            <button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+          </div>
+          <button
+            class="burger"
+            id="burger"
+            aria-label="افتح القائمة"
+            data-i18n-aria="menu.open"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+          >
+            <i></i>
+            <i></i>
+            <i></i>
+          </button>
+        </div>
+      </div>
+    </header>
 
-/* the light */
-.light{position:absolute;bottom:-2px;left:max(5vw,(100vw - 1240px)/2);height:min(86%,560px);aspect-ratio:200/470}
-.light svg{width:100%;height:100%;overflow:visible}
-.lens{opacity:.16;transition:opacity .25s}
-.glow{opacity:0;transition:opacity .25s}
-[data-c=R] .R,[data-c=Y] .Y,[data-c=G] .G{opacity:1}
-.light output{position:absolute;left:50%;bottom:16px;translate:-50% 0;white-space:nowrap;background:var(--milk);border-radius:12px;padding:5px 14px;font-weight:600;font-size:15px}
+    <!-- القائمة: تفتح على كامل الشاشة -->
+    <dialog class="menu" id="menu" aria-label="القائمة" data-i18n-aria="menu">
+      <div class="wrap top">
+        <span class="brand" data-i18n="brand">مسار</span>
+        <div class="tools">
+          <div class="lang" role="group" aria-label="اللغة" data-i18n-aria="lang">
+            <button type="button" data-lang="ar" lang="ar" aria-pressed="true">العربية</button>
+            <button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+          </div>
+          <button class="burger x" id="closeMenu" aria-label="أغلق القائمة" data-i18n-aria="menu.close">
+            <i></i>
+            <i></i>
+          </button>
+        </div>
+      </div>
+      <nav class="wrap">
+        <ul>
+          <li><a href="#citizen" data-i18n="nav.citizen">ماذا يتغيّر لك</a></li>
+          <li><a href="#how" data-i18n="nav.how">كيف يعمل</a></li>
+          <li><a href="#try" data-i18n="nav.try">جرّب الإشارة</a></li>
+          <li><a href="#ambulance" data-i18n="nav.ambulance">الإسعاف</a></li>
+          <li><a href="#numbers" data-i18n="nav.numbers">الأرقام</a></li>
+          <li><a href="#masar" data-i18n="nav.masar">تطبيق مسار</a></li>
+          <li><a href="#compare" data-i18n="nav.compare">ما يميّزنا</a></li>
+          <li><a href="#palestine" data-i18n="nav.palestine">لماذا فلسطين</a></li>
+          <li><a href="#faq" data-i18n="nav.faq">أسئلة شائعة</a></li>
+        </ul>
+      </nav>
+    </dialog>
 
-.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:48px 80px;margin-top:60px}
-.pairs p{color:var(--ink2);margin-top:6px}
-.pairs>div{padding-top:20px;border-top:2px solid var(--line)}
+    <main>
+      <!-- الواجهة. data-h في كل طبقة = سرعة حركتها مع التمرير (الأكبر أبعد) -->
+      <section class="hero" id="top">
+        <div class="scene">
+          <svg class="l" data-h=".42" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <use href="#hill-far" fill="#F7DDAA" />
+          </svg>
+          <h1 class="word" data-h=".32" data-i18n="brand">مسار</h1>
+          <svg class="l" data-h=".24" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <g fill="#F3D6A4">
+              <rect x="60" y="429" width="46" height="86" />
+              <use href="#window" x="72" y="463" />
+              <use href="#window" x="84" y="463" />
+            </g>
+            <g fill="#FBEACB">
+              <rect x="108" y="406" width="46" height="104" />
+              <use href="#dome" x="114" y="406" />
+              <use href="#window" x="120" y="440" />
+              <use href="#window" x="132" y="440" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="156" y="431" width="70" height="68" />
+              <use href="#window" x="168" y="465" />
+              <use href="#window" x="204" y="465" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="330" y="391" width="46" height="68" />
+              <use href="#window" x="342" y="425" />
+              <use href="#window" x="354" y="425" />
+            </g>
+            <g fill="#FBEACB">
+              <rect x="378" y="383" width="46" height="68" />
+              <use href="#dome" x="384" y="383" />
+              <use href="#window" x="390" y="417" />
+              <use href="#window" x="402" y="417" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="610" y="362" width="46" height="104" />
+              <use href="#dome" x="616" y="362" />
+              <use href="#window" x="622" y="396" />
+              <use href="#window" x="634" y="396" />
+            </g>
+            <g fill="#FBEACB">
+              <rect x="658" y="369" width="46" height="104" />
+              <use href="#window" x="670" y="403" />
+              <use href="#window" x="682" y="403" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="706" y="375" width="46" height="104" />
+              <use href="#window" x="718" y="409" />
+              <use href="#window" x="730" y="409" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="860" y="421" width="46" height="68" />
+              <use href="#window" x="872" y="455" />
+              <use href="#window" x="884" y="455" />
+            </g>
+            <g fill="#FBEACB">
+              <rect x="908" y="407" width="46" height="86" />
+              <use href="#window" x="920" y="441" />
+              <use href="#window" x="932" y="441" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="1130" y="421" width="46" height="104" />
+              <use href="#dome" x="1136" y="421" />
+              <use href="#window" x="1142" y="455" />
+              <use href="#window" x="1154" y="455" />
+            </g>
+            <g fill="#FBEACB">
+              <rect x="1178" y="463" width="70" height="68" />
+              <use href="#dome" x="1196" y="463" />
+              <use href="#window" x="1190" y="497" />
+              <use href="#window" x="1226" y="497" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="1226" y="427" width="70" height="104" />
+              <use href="#dome" x="1244" y="427" />
+              <use href="#window" x="1238" y="461" />
+              <use href="#window" x="1274" y="461" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="1400" y="396" width="70" height="104" />
+              <use href="#dome" x="1418" y="396" />
+              <use href="#window" x="1412" y="430" />
+              <use href="#window" x="1448" y="430" />
+            </g>
+            <g fill="#FBEACB">
+              <rect x="1448" y="386" width="46" height="104" />
+              <use href="#dome" x="1454" y="386" />
+              <use href="#window" x="1460" y="420" />
+              <use href="#window" x="1472" y="420" />
+            </g>
+            <use href="#hill-houses" fill="#EFCB97" />
+          </svg>
+          <svg class="l" data-h=".1" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <use href="#tree" transform="translate(70 517) scale(1.1)" />
+            <use href="#tree" transform="translate(330 510) scale(0.9)" />
+            <use href="#tree" transform="translate(560 527) scale(1)" />
+            <use href="#tree" transform="translate(1090 562) scale(1.2)" />
+            <use href="#tree" transform="translate(1190 548) scale(0.9)" />
+            <use href="#tree" transform="translate(1470 529) scale(1.1)" />
+            <use href="#hill-trees" fill="#DDE1B8" />
+            <use href="#road" />
+            <g transform="translate(846 524)">
+              <ellipse rx="20" ry="6" fill="#33204A" opacity=".2" />
+              <path d="M0 0C-12 -26 -36 -42 -36 -70a36 36 0 0 1 72 0C36 -42 12 -26 0 0z" fill="#33204A" />
+              <circle cy="-70" r="14" fill="#FFF0D3" />
+            </g>
+          </svg>
+          <svg class="l" data-h="0" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <use href="#tree-front" transform="translate(480 683) scale(1.3)" />
+            <use href="#tree-front" transform="translate(1290 683) scale(1.5)" />
+            <use href="#hill-front" fill="#FFF9EC" />
+          </svg>
+        </div>
+        <div class="ground">
+          <div class="wrap">
+            <h2 data-i18n="hero.tag">إشارة مرور تقرأ الطريق قبل أن تتغيّر</h2>
+            <div>
+              <p data-i18n="hero.text">
+                تعطي الأخضر للاتجاه الأكثر سيارات، ولا تترك أي شارع ينتظر بلا نهاية، وتفتح الطريق لسيارة الإسعاف بعد إيقاف السير المتعارض
+                بأمان.
+              </p>
+              <div class="row" style="margin-top: 24px">
+                <a class="btn full" href="#how" data-i18n="hero.how">كيف يعمل؟</a>
+                <a class="btn" href="#masar" data-i18n="nav.masar">تطبيق مسار</a>
+              </div>
+            </div>
+            <p class="note" data-i18n="hero.note">
+              مشروع طلابي فلسطيني.
+              <b>مُجرَّب في بيئة عملية:</b>
+              النظام يعمل على مجسّم تقاطع في بيئة تجريبية، ولم يُطبَّق على أرض الواقع بعد.
+            </p>
+          </div>
+        </div>
+      </section>
 
-.how{background:var(--cream)}
-.path{list-style:none;padding:0;margin:64px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:32px;position:relative}
-.path:before{content:"";position:absolute;top:27px;inset-inline:0;height:14px;border-radius:7px;background:repeating-linear-gradient(90deg,var(--milk) 0 18px,transparent 18px 34px) center/100% 2px no-repeat,var(--toffee)}
-.path b{position:relative;display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:var(--ink);color:var(--milk);font:400 32px/1 var(--display);padding-top:4px}
-.path h3{margin:22px 0 6px}
-.path p{font-size:17px;color:var(--ink2)}
-.rules{display:grid;grid-template-columns:1fr 1.4fr;gap:32px 72px;margin-top:88px;align-items:start}
-.rules ul{padding:0;list-style:none}
-.rules li{padding:16px 0;border-bottom:2px solid var(--line);font-size:19px}
-.rules li:first-child{padding-top:0}
-.safe{display:flex;flex-wrap:wrap;gap:8px;margin-top:64px;padding:0;list-style:none}
-.safe li{flex:1 1 200px;padding:18px 22px;border-radius:14px;background:var(--milk);font-weight:600;display:flex;gap:12px;align-items:center}
-.safe i{width:16px;height:16px;border-radius:50%;flex:none}
-.sum{margin-top:20px;max-width:75ch}
-.result{margin-top:80px;display:flex;flex-wrap:wrap;gap:20px 64px;align-items:end}
-.big{font:400 clamp(60px,8vw,104px)/1 var(--display);display:block}
-.result p{max-width:52ch;flex:1 1 380px;color:var(--ink2)}
+      <!-- ماذا يتغيّر في يومك؟ -->
+      <section id="citizen">
+        <div class="wrap">
+          <h2 data-i18n="cit.h">ماذا يتغيّر في يومك؟</h2>
+          <p class="lead" data-i18n="cit.p">
+            الإشارة التقليدية تعمل بساعة ثابتة، حتى لو لم تكن هناك سيارة واحدة في الاتجاه الآخر. إشارتنا ترى السيارات المنتظرة وتوزّع الوقت
+            حسبها.
+          </p>
+          <div class="pairs">
+            <div>
+              <h3 data-i18n="cit.1h">لا انتظار أمام شارع فارغ</h3>
+              <p data-i18n="cit.1p">إذا فرغ الاتجاه الأخضر تنتقل الإشارة مبكراً لمن ينتظر.</p>
+            </div>
+            <div>
+              <h3 data-i18n="cit.2h">دورك مضمون</h3>
+              <p data-i18n="cit.2p">حتى لو كان شارعك هادئاً، لانتظارك حدّ أقصى لا يتجاوزه.</p>
+            </div>
+            <div>
+              <h3 data-i18n="cit.3h">طريق أسرع للإسعاف</h3>
+              <p data-i18n="cit.3p">عند اقتراب سيارة إسعاف تتحول الإشارات خطوة خطوة وبأمان لتفتح لها الطريق.</p>
+            </div>
+            <div>
+              <h3 data-i18n="cit.4h">وقود وتلوث أقل</h3>
+              <p data-i18n="cit.4p">توقف أقل يعني محركات تعمل في مكانها لوقت أقل.</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
-/* simulator */
-.sim{background:var(--pistachio)}
-.simgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;margin-top:48px;align-items:start}
-.simgrid>svg{width:100%;height:auto;border-radius:28px;background:#EFF0D6}
-.sg circle{opacity:.22}
-.sg[data-c=R] .R,.sg[data-c=Y] .Y,.sg[data-c=G] .G{opacity:1}
-.now{min-height:128px}
-#phase{font:400 32px/1.3 var(--display);display:flex;align-items:center;gap:12px}
-#phase:before{content:"";width:22px;height:22px;border-radius:50%;background:var(--red);flex:none}
-#phase[data-c=G]:before{background:var(--green)}#phase[data-c=Y]:before{background:var(--amber)}
-.step{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:2px solid #C9CF9D}
-.step span{flex:1}
-.step output{font:400 30px/1 var(--display);min-width:44px;text-align:center}
-.step button{width:46px;height:46px;border-radius:14px;border:2px solid var(--ink);background:none;color:var(--ink);font:600 24px/1 var(--body);cursor:pointer}
-.step button:hover{background:var(--ink);color:var(--milk)}
-.sim .row{margin-top:20px;gap:10px}
-.sim .btn{min-height:46px;padding:6px 16px;font-size:16px;border-radius:14px}
-.opts{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:20px;font-size:17px}
-.opts label{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
-.opts input{width:20px;height:20px;accent-color:var(--ink);margin:0}
-fieldset{border:0;padding:0;margin:0;display:flex;gap:16px;align-items:center}legend{float:right;margin-left:12px;padding:0}
+      <!-- كيف يعمل النظام؟ -->
+      <section class="how" id="how">
+        <div class="wrap">
+          <h2 data-i18n="how.h">كيف يعمل النظام؟</h2>
+          <p class="lead" data-i18n="how.p">
+            كل طريقين متقابلين يعملان معاً كزوج: الشمال مع الجنوب، والشرق مع الغرب. كل ثانية تقارن الخوارزمية عدد السيارات على الزوجين وتقرر:
+            نبقى أم نبدّل؟
+          </p>
+          <ol class="path">
+            <li>
+              <b>1</b>
+              <h3 data-i18n="how.1h">تعدّ المنتظرين</h3>
+              <p data-i18n="how.1p">كم سيارة تنتظر على كل طريق، وكم ثانية انتظر كل زوج على الأحمر.</p>
+            </li>
+            <li>
+              <b>2</b>
+              <h3 data-i18n="how.2h">الأخضر للأكثر</h3>
+              <p data-i18n="how.2p">يأخذه الزوج الذي عليه سيارات أكثر. وإذا تعادلا، فالدور للطرف الآخر.</p>
+            </li>
+            <li>
+              <b>3</b>
+              <h3 data-i18n="how.3h">تمرّر الطابور كاملاً</h3>
+              <p data-i18n="how.3p">ثانيتان للانطلاق وثانيتان لكل سيارة، من 5 إلى 40 ثانية. ويطول الأخضر إذا وصلت سيارات جديدة.</p>
+            </li>
+            <li>
+              <b>4</b>
+              <h3 data-i18n="how.4h">تبدّل عند الحاجة فقط</h3>
+              <p data-i18n="how.4p">كل تبديل يكلّف 7 ثوانٍ لا تتحرك فيها أي سيارة، لذلك لا تبدّل بعد كل سيارة.</p>
+            </li>
+          </ol>
+          <div class="rules">
+            <div>
+              <h3 data-i18n="rule.h">متى تتغيّر الإشارة؟</h3>
+              <p class="muted" data-i18n="rule.p">
+                بعد 5 ثوانٍ على الأقل من الأخضر، وإذا كان هناك من ينتظر في الطرف الآخر، يكفي سبب واحد من ثلاثة.
+              </p>
+            </div>
+            <ul>
+              <li data-i18n="rule.1">الطرف الأخضر فرغ من السيارات.</li>
+              <li data-i18n="rule.2">الطرف الآخر انتظر 120 ثانية.</li>
+              <li data-i18n="rule.3">انتهى وقت التمرير، والطرف الآخر عنده سيارتان أكثر على الأقل.</li>
+            </ul>
+          </div>
+          <ul class="safe" aria-label="تسلسل الأمان عند كل تبديل" data-i18n-aria="safe.aria">
+            <li>
+              <i style="background: var(--green)"></i>
+              <span data-i18n="safe.1">أخضر</span>
+            </li>
+            <li>
+              <i style="background: var(--amber)"></i>
+              <span data-i18n="safe.2">أصفر 3 ثوانٍ</span>
+            </li>
+            <li>
+              <i style="background: var(--red)"></i>
+              <span data-i18n="safe.3">أحمر للجميع ثانيتان</span>
+            </li>
+            <li>
+              <i style="background: var(--green)"></i>
+              <span data-i18n="safe.4">أخضر للطرف التالي</span>
+            </li>
+          </ul>
+          <p class="sum" data-i18n="safe.p">لا يُضاء أخضران متعارضان معاً أبداً، وكل تبديل يمرّ بهذا التسلسل.</p>
+          <div class="result">
+            <div>
+              <span class="big" data-i18n="res.n">23.8 ث</span>
+              <b data-i18n="res.b">متوسط التأخير لكل سيارة</b>
+            </div>
+            <p data-i18n="res.p">
+              مقابل 34.2 ثانية للإشارة الثابتة، في محاكاة على 49 مستوى زحمة. المحاكاة مبسّطة بلا انعطافات ولا مشاة، فهي تقارن الخوارزميات
+              ببعضها ولا تتنبأ بأرقام تقاطع حقيقي.
+            </p>
+          </div>
+        </div>
+      </section>
 
-.amb{background:var(--milk)}
-.amb .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:56px 80px;align-items:start}
-.line{list-style:none;padding:0;margin:44px 0 0;counter-reset:n}
-.line li{counter-increment:n;position:relative;padding:0 68px 28px 0;font-size:19px}
-.line li:before{content:counter(n);position:absolute;right:0;top:-2px;width:44px;height:44px;border-radius:50%;background:var(--apricot);display:grid;place-items:center;font:400 24px/1 var(--display);padding-top:3px;z-index:1}
-.line li:not(:last-child):after{content:"";position:absolute;right:20px;top:20px;bottom:-10px;width:4px;background:var(--apricot)}
-.line li:last-child:before{background:var(--ink);color:var(--milk)}
-.aside{background:var(--apricot);border-radius:28px;padding:36px}
-.aside p{margin-top:10px}
+      <!-- المحاكي: يشغّله js/simulator.js -->
+      <section class="sim" id="try">
+        <div class="wrap">
+          <h2 data-i18n="sim.h">جرّب الإشارة بنفسك</h2>
+          <p class="lead" data-i18n="sim.p">
+            هذه خوارزمية المشروع نفسها تعمل داخل الصفحة. أضف سيارات إلى أي طريق وراقب متى تبدّل الإشارة، ولماذا.
+          </p>
+          <div class="simgrid">
+            <svg
+              viewBox="0 0 800 800"
+              role="img"
+              aria-label="تقاطع بأربع إشارات تعمل بخوارزمية المشروع، تنتظر السيارات وتتحرك حسب الإشارات"
+              data-i18n-aria="sim.aria"
+            >
+              <path d="M330 0h140v330h330v140H470v330H330V470H0V330h330z" fill="#CDBB9C" />
+              <g stroke="#FFF9EC" stroke-width="5" stroke-dasharray="22 18"><path d="M400 0v306M400 494v306M0 400h306M494 400h306" /></g>
+              <g stroke="#FFF9EC" stroke-width="8"><path d="M404 466h62M334 334h62M334 404v62M466 334v62" /></g>
+              <!-- السيارات تُرسم هنا من js/simulator.js -->
+              <g id="cars"></g>
+              <!-- الإشارات الأربع: BR جنوب، TL شمال، BL غرب، TR شرق -->
+              <g class="sg" data-sig="BR" data-c="R" transform="translate(512 512)">
+                <rect x="-19" y="-46" width="38" height="92" rx="14" fill="#33204A" />
+                <circle class="R" cy="-28" r="11" fill="#FF6B62" />
+                <circle class="Y" r="11" fill="#FFC24A" />
+                <circle class="G" cy="28" r="11" fill="#58D08D" />
+              </g>
+              <g class="sg" data-sig="TL" data-c="R" transform="translate(288 288)">
+                <rect x="-19" y="-46" width="38" height="92" rx="14" fill="#33204A" />
+                <circle class="R" cy="-28" r="11" fill="#FF6B62" />
+                <circle class="Y" r="11" fill="#FFC24A" />
+                <circle class="G" cy="28" r="11" fill="#58D08D" />
+              </g>
+              <g class="sg" data-sig="BL" data-c="R" transform="translate(288 512)">
+                <rect x="-19" y="-46" width="38" height="92" rx="14" fill="#33204A" />
+                <circle class="R" cy="-28" r="11" fill="#FF6B62" />
+                <circle class="Y" r="11" fill="#FFC24A" />
+                <circle class="G" cy="28" r="11" fill="#58D08D" />
+              </g>
+              <g class="sg" data-sig="TR" data-c="R" transform="translate(512 288)">
+                <rect x="-19" y="-46" width="38" height="92" rx="14" fill="#33204A" />
+                <circle class="R" cy="-28" r="11" fill="#FF6B62" />
+                <circle class="Y" r="11" fill="#FFC24A" />
+                <circle class="G" cy="28" r="11" fill="#58D08D" />
+              </g>
+              <text x="585" y="756" text-anchor="middle" font-family="Lalezar,sans-serif" font-size="36" fill="#33204A" data-i18n="from.BR">
+                من الجنوب
+              </text>
+              <text x="215" y="62" text-anchor="middle" font-family="Lalezar,sans-serif" font-size="36" fill="#33204A" data-i18n="from.TL">
+                من الشمال
+              </text>
+              <text x="112" y="526" text-anchor="middle" font-family="Lalezar,sans-serif" font-size="36" fill="#33204A" data-i18n="from.BL">
+                من الغرب
+              </text>
+              <text x="688" y="296" text-anchor="middle" font-family="Lalezar,sans-serif" font-size="36" fill="#33204A" data-i18n="from.TR">
+                من الشرق
+              </text>
+            </svg>
+            <div>
+              <div class="now">
+                <p id="phase" data-c="R"></p>
+                <p id="why"></p>
+              </div>
 
-.num{background:var(--custard);padding-bottom:0}
-.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:56px 40px;margin-top:60px}
-.stats>div{grid-column:span 2}.stats>div:nth-child(n+4){grid-column:span 3}
-.stats b,.pal b{display:block;font-weight:600;font-size:20px;margin-top:6px}
-.stats small{font-size:16px;color:var(--ink2)}
-.band{height:clamp(360px,42vw,680px);background:var(--custard)}
-.band h2{position:absolute;inset-inline:0;top:16%;text-align:center;font-size:clamp(56px,9vw,130px)}
-.pale{background:var(--pistachio);padding-top:24px}
-.pal{display:grid;grid-template-columns:repeat(3,1fr);gap:48px 40px;margin-top:52px}
-.pale .sum{padding-top:28px;margin-top:52px;border-top:2px solid #C9CF9D;max-width:none}
+              <!-- أزرار + و − لكل طريق تُضاف هنا من js/simulator.js -->
+              <div id="steps"></div>
+              <div class="row">
+                <button class="btn" data-pre="even" data-i18n="pre.even">10 على كل طريق</button>
+                <button class="btn" data-pre="side" data-i18n="pre.side">زحمة شرقاً وغرباً</button>
+                <button class="btn" data-pre="one" data-i18n="pre.one">سيارة واحدة فقط</button>
+                <button class="btn" data-pre="clear" data-i18n="pre.clear">أفرغ الطرق</button>
+              </div>
+              <div class="opts">
+                <label>
+                  <input type="checkbox" id="auto" checked />
+                  <span data-i18n="sim.auto">السيارات تستمر بالوصول</span>
+                </label>
+                <fieldset>
+                  <legend data-i18n="sim.speed">السرعة</legend>
+                  <label>
+                    <input type="radio" name="speed" value="1" />
+                    <bdi dir="ltr">×1</bdi>
+                  </label>
+                  <label>
+                    <input type="radio" name="speed" value="2" checked />
+                    <bdi dir="ltr">×2</bdi>
+                  </label>
+                  <label>
+                    <input type="radio" name="speed" value="5" />
+                    <bdi dir="ltr">×5</bdi>
+                  </label>
+                </fieldset>
+                <button class="btn" id="pause"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-.app .cols{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;margin-top:20px;align-items:center}
-.app .pairs{grid-template-columns:1fr 1fr;gap:28px 36px;margin-top:36px}
-.app .pairs h3{font-size:24px}.app .pairs p{font-size:17px}
-.phones{display:flex;gap:16px;justify-content:center;align-items:center;padding:60px 0}
-.phones img{width:33%;max-width:190px;height:auto;border-radius:26px;border:6px solid var(--ink);background:var(--ink)}
-.phones img:nth-child(1){rotate:3deg}.phones img:nth-child(3){rotate:-3deg}.phones img:nth-child(2){width:37%;max-width:212px;z-index:1}
-.link{margin-top:72px;padding:40px;border-radius:28px;background:var(--cream)}
-.link ol{padding:0 24px 0 0;margin-top:14px;columns:2;column-gap:56px}
-.link li{padding:6px 0;break-inside:avoid}
+      <!-- أولوية الإسعاف -->
+      <section class="amb" id="ambulance">
+        <div class="wrap">
+          <div>
+            <h2 data-i18n="amb.h">أولوية لسيارة الإسعاف، بلا مخاطرة</h2>
+            <p class="lead" data-i18n="amb.p">
+              المرحلة الثانية من المشروع: كاميرا USB موصولة بـ Raspberry Pi تراقب الاتجاهات القادمة، وبرنامج رؤية حاسوبية يتعرّف على سيارة
+              الإسعاف. لا تتحوّل الإشارة إلى الأخضر فوراً، بل بعد إيقاف السير المتعارض.
+            </p>
+            <ol class="line">
+              <li data-i18n="amb.1">الكاميرا تلتقط الصور، والـ Raspberry Pi يتعرّف على الإسعاف ويحدد اتجاهه.</li>
+              <li data-i18n="amb.2">التأكيد من عدة صور متتالية لتجنّب الإنذار الكاذب.</li>
+              <li data-i18n="amb.3">يُرسل طلب أولوية إلى وحدة التحكم.</li>
+              <li data-i18n="amb.4">الاتجاه الأخضر الحالي: أصفر، ثم أحمر للجميع لإخلاء التقاطع.</li>
+              <li data-i18n="amb.5">أخضر لاتجاه الإسعاف حتى يعبر، ثم العودة للوضع الذكي.</li>
+            </ol>
+          </div>
+          <div class="aside" data-p=".07">
+            <h3 data-i18n="amb.ah">ماذا لو انقطع الاتصال؟</h3>
+            <p data-i18n="amb.ap">
+              الأضواء يشغّلها Arduino وحده، ويرفض أي أمر يفتح طريقين متعارضين. وإذا انقطع الاتصال 3 ثوانٍ يعود تلقائياً إلى دورة عادية آمنة،
+              فلا تنطفئ الإشارة ولا تعطي أخضر خاطئاً.
+            </p>
+          </div>
+        </div>
+      </section>
 
-.where{background:var(--cream)}
-.tbl{margin-top:44px;overflow-x:auto;border-radius:24px;background:var(--cream)}
-table{width:100%;min-width:700px;border-collapse:collapse}
-th,td{padding:16px 22px;text-align:right;border-bottom:2px solid var(--milk);font-size:17px;line-height:1.6}
-th{font:400 23px/1.3 var(--display)}
-td:nth-child(n+2):nth-child(-n+3){color:var(--ink2)}
-th:last-child,td:last-child{background:var(--pistachio);font-weight:600}
-.fit{background:var(--apricot)}
-.fit .pairs>div{border-color:#E3B283}
-.faq .wrap{display:grid;grid-template-columns:1fr 1.8fr;gap:40px 72px}
-details{border-bottom:2px solid var(--line)}
-summary{cursor:pointer;list-style:none;padding:20px 0;font:400 25px/1.4 var(--display);display:flex;justify-content:space-between;gap:20px}
-summary::-webkit-details-marker{display:none}
-summary:after{content:"+";font:500 30px/1 var(--body)}
-details[open] summary:after{content:"−"}
-details p{padding:0 0 24px;color:var(--ink2);max-width:62ch}
-.team{background:var(--custard);padding:88px 0 0;text-align:center}
-.team p.names{font:400 clamp(30px,4.6vw,58px)/1.4 var(--display)}
-.team .scene{height:clamp(300px,36vw,620px);margin-top:20px;background:none}
-footer{background:var(--pistachio);padding:48px 0 64px;font-size:16px}
-footer h2{font-size:26px;margin:28px 0 8px}
-footer ul{padding:0 20px 0 0}
+      <!-- أرقام من مدن العالم -->
+      <section class="num" id="numbers">
+        <div class="wrap">
+          <h2 data-i18n="num.h">الفكرة مجرّبة في العالم</h2>
+          <p class="lead" data-i18n="num.p">
+            مدن طبّقت إشارات تتكيّف مع حركة السير أو تعطي الأولوية لسيارات الطوارئ، وقاست النتائج قبل وبعد.
+          </p>
+          <div class="stats">
+            <div>
+              <span class="big">26%</span>
+              <b data-i18n="num.1b">انخفاض في زمن الرحلة</b>
+              <small data-i18n="num.1s">Surtrac في بيتسبرغ، 9 تقاطعات، 2012</small>
+            </div>
+            <div>
+              <span class="big">40%</span>
+              <b data-i18n="num.2b">انخفاض في وقت الانتظار</b>
+              <small data-i18n="num.2s">المصدر نفسه</small>
+            </div>
+            <div>
+              <span class="big">21%</span>
+              <b data-i18n="num.3b">انخفاض متوقع في الانبعاثات</b>
+              <small data-i18n="num.2s">المصدر نفسه</small>
+            </div>
+            <div>
+              <span class="big"><bdi dir="ltr">14–23%</bdi></span>
+              <b data-i18n="num.4b">أسرع في وصول الطوارئ</b>
+              <small data-i18n="num.4s">دنفر، نحو 70 ثانية لكل رحلة</small>
+            </div>
+            <div>
+              <span class="big" data-i18n="num.5n">90 ث</span>
+              <b data-i18n="num.5b">متوسط التوفير لكل استجابة</b>
+              <small data-i18n="num.5s">مقاطعة سيمينول، فلوريدا</small>
+            </div>
+          </div>
+        </div>
+        <div class="scene band">
+          <svg class="l" data-h=".42" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <use href="#hill-far" fill="#F7DDAA" />
+          </svg>
+          <h2 data-h=".06" data-i18n="pal.h">وفي فلسطين</h2>
+          <svg class="l" data-h=".24" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <g fill="#F3D6A4">
+              <rect x="60" y="428" width="70" height="86" />
+              <use href="#window" x="72" y="462" />
+              <use href="#window" x="108" y="462" />
+            </g>
+            <g fill="#FBEACB">
+              <rect x="108" y="405" width="58" height="104" />
+              <use href="#window" x="120" y="439" />
+              <use href="#window" x="144" y="439" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="156" y="414" width="58" height="86" />
+              <use href="#dome" x="168" y="414" />
+              <use href="#window" x="168" y="448" />
+              <use href="#window" x="192" y="448" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="330" y="389" width="70" height="68" />
+              <use href="#dome" x="348" y="389" />
+              <use href="#window" x="342" y="423" />
+              <use href="#window" x="378" y="423" />
+            </g>
+            <g fill="#FBEACB">
+              <rect x="378" y="347" width="58" height="104" />
+              <use href="#window" x="390" y="381" />
+              <use href="#window" x="414" y="381" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="610" y="382" width="70" height="86" />
+              <use href="#dome" x="628" y="382" />
+              <use href="#window" x="622" y="416" />
+              <use href="#window" x="658" y="416" />
+            </g>
+            <g fill="#FBEACB">
+              <rect x="658" y="405" width="46" height="68" />
+              <use href="#window" x="670" y="439" />
+              <use href="#window" x="682" y="439" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="706" y="393" width="46" height="86" />
+              <use href="#dome" x="712" y="393" />
+              <use href="#window" x="718" y="427" />
+              <use href="#window" x="730" y="427" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="860" y="422" width="58" height="68" />
+              <use href="#window" x="872" y="456" />
+              <use href="#window" x="896" y="456" />
+            </g>
+            <g fill="#FBEACB">
+              <rect x="908" y="389" width="46" height="104" />
+              <use href="#window" x="920" y="423" />
+              <use href="#window" x="932" y="423" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="956" y="412" width="58" height="86" />
+              <use href="#window" x="968" y="446" />
+              <use href="#window" x="992" y="446" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="1130" y="422" width="58" height="104" />
+              <use href="#window" x="1142" y="456" />
+              <use href="#window" x="1166" y="456" />
+            </g>
+            <g fill="#FBEACB">
+              <rect x="1178" y="462" width="46" height="68" />
+              <use href="#window" x="1190" y="496" />
+              <use href="#window" x="1202" y="496" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="1226" y="427" width="58" height="104" />
+              <use href="#window" x="1238" y="461" />
+              <use href="#window" x="1262" y="461" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="1400" y="396" width="70" height="104" />
+              <use href="#dome" x="1418" y="396" />
+              <use href="#window" x="1412" y="430" />
+              <use href="#window" x="1448" y="430" />
+            </g>
+            <g fill="#FBEACB">
+              <rect x="1448" y="384" width="70" height="104" />
+              <use href="#window" x="1460" y="418" />
+              <use href="#window" x="1496" y="418" />
+            </g>
+            <use href="#hill-houses" fill="#EFCB97" />
+          </svg>
+          <svg class="l" data-h=".1" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <use href="#tree" transform="translate(70 517) scale(1.1)" />
+            <use href="#tree" transform="translate(330 510) scale(0.9)" />
+            <use href="#tree" transform="translate(560 527) scale(1)" />
+            <use href="#tree" transform="translate(1090 562) scale(1.2)" />
+            <use href="#tree" transform="translate(1190 548) scale(0.9)" />
+            <use href="#tree" transform="translate(1470 529) scale(1.1)" />
+            <use href="#hill-trees" fill="#DDE1B8" />
+          </svg>
+          <svg class="l" data-h="0" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <use href="#tree-front" transform="translate(480 683) scale(1.3)" />
+            <use href="#tree-front" transform="translate(1290 683) scale(1.5)" />
+            <use href="#hill-front" fill="#E0E4BE" />
+          </svg>
+        </div>
+      </section>
 
-@media(max-width:900px){
-section{padding:80px 0}
-.ground .wrap,.rules,.simgrid,.amb .wrap,.app .cols,.faq .wrap{grid-template-columns:minmax(0,1fr)}
-.path{grid-template-columns:1fr;gap:36px}
-.path:before{inset:0 27px 40px auto;width:14px;height:auto;background:repeating-linear-gradient(var(--milk) 0 18px,transparent 18px 34px) center/2px 100% no-repeat,var(--toffee)}
-.path li{padding-right:92px;position:relative;min-height:68px}.path b{position:absolute;right:0;top:0}.path h3{margin-top:0}
-.stats>div,.stats>div:nth-child(n+4){grid-column:span 6}.stats{gap:36px}
-.pal{grid-template-columns:1fr;gap:32px}
-.link ol{columns:1}.link{padding:28px}
-.hero .scene{height:max(460px,66svh)}
-.word{font-size:min(39vw,300px);top:calc(38% - .84em)}
-.light{height:52%;left:20px}
-.light output{font-size:12px;line-height:1.5;padding:2px 8px;bottom:9px}
-.hero,.num,.pale,.team{padding-block:0}.num{padding:80px 0 0}.pale{padding:24px 0 80px}.team{padding-top:72px}
-}
-@media(max-width:560px){.app .pairs{grid-template-columns:1fr}body{font-size:17px}.phones{gap:8px}.phones img{border-width:4px;border-radius:18px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+      <!-- أرقام فلسطين -->
+      <section class="pale">
+        <div class="wrap">
+          <p class="lead" style="color: var(--ink); margin: 0" data-i18n="pal.p">
+            أرقام الشرطة الفلسطينية لعام 2025. لا تعني أن الإشارات سبب الحوادث، لكنها تُظهر حجم الحركة والضغط على طرقنا.
+          </p>
+          <div class="pal">
+            <div>
+              <span class="big">15,088</span>
+              <b data-i18n="pal.1">حادث سير في 2025</b>
+            </div>
+            <div>
+              <span class="big">10,755</span>
+              <b data-i18n="pal.2">إصابة، منها 168 خطيرة</b>
+            </div>
+            <div>
+              <span class="big">108</span>
+              <b data-i18n="pal.3">وفيات، مقابل 111 في 2024</b>
+            </div>
+          </div>
+          <p class="sum" data-i18n="pal.s">
+            <b>رام الله والبيرة</b>
+            الأعلى في الحوادث، تليها نابلس ثم الخليل. وبحسب الهلال الأحمر الفلسطيني، تتأخر سيارات الإسعاف عند الحواجز نحو 15 دقيقة في
+            المتوسط (2018). مشروعنا لا يحلّ ذلك، لكنه يوفّر كل ثانية ممكنة داخل المدن.
+          </p>
+        </div>
+      </section>
 
-.honest b{color:var(--ink)}
-/* language selector */
-.tools{display:flex;align-items:center;gap:12px}
-.lang{display:flex;padding:4px;border-radius:16px;background:var(--milk);border:2px solid var(--ink)}
-.lang button{min-height:44px;padding:2px 14px;border:0;border-radius:11px;background:none;color:var(--ink);font:600 16px/1 var(--body);cursor:pointer}
-.lang [aria-pressed=true]{background:var(--ink);color:var(--milk)}
-@media(max-width:420px){.lang button{padding-inline:9px;font-size:15px}.tools{gap:8px}.brand{font-size:27px}}
-/* English, left to right */
-[dir=ltr] .word{font-size:clamp(110px,min(20vw,38svh),330px);right:auto;left:max(24px,(100vw - 1160px)/2)}
-[dir=ltr] :is(h1,h2,h3){line-height:1.12}[dir=ltr] h2{line-height:1.05}[dir=ltr] body{line-height:1.7}
-[dir=ltr] .menu[open]{animation-name:open-ltr}
-@keyframes open-ltr{from{clip-path:circle(0 at calc(100% - 48px) 38px)}to{clip-path:circle(150% at calc(100% - 48px) 38px)}}
-[dir=ltr] .line li{padding:0 0 28px 68px}[dir=ltr] .line li:before{right:auto;left:0}[dir=ltr] .line li:not(:last-child):after{right:auto;left:20px}
-[dir=ltr] .link ol{padding:0 0 0 24px}[dir=ltr] footer ul{padding:0 0 0 20px}
-[dir=ltr] :is(th,td){text-align:left}[dir=ltr] legend{float:left;margin:0 12px 0 0}
-@media(max-width:900px){[dir=ltr] .word{font-size:min(27vw,240px)}
-[dir=ltr] .path:before{inset:0 auto 40px 27px}[dir=ltr] .path li{padding:0 0 0 92px}[dir=ltr] .path b{right:auto;left:0}}
-</style>
-</head>
-<body>
-<header class="bar"><div class="wrap">
-<a class="brand" href="#top"><svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true"><path d="M15 38C11 28 0 24 0 14a15 15 0 0 1 30 0c0 10-11 14-15 24z" fill="#33204A"/><path d="M12 23c0-6 7-5 7-10 0-3-2-4-4-4" fill="none" stroke="#FFF0D3" stroke-width="4" stroke-linecap="round"/></svg><span data-i18n="brand">مسار</span></a>
-<div class="tools"><div class="lang" role="group" aria-label="اللغة" data-i18n-aria="lang"><button type="button" data-lang="ar" lang="ar" aria-pressed="true">العربية</button><button type="button" data-lang="en" lang="en" aria-pressed="false">English</button></div><button class="burger" id="burger" aria-label="افتح القائمة" data-i18n-aria="menu.open" aria-haspopup="dialog" aria-expanded="false"><i></i><i></i><i></i></button></div>
-</div></header>
-<dialog class="menu" id="menu" aria-label="القائمة" data-i18n-aria="menu">
-<div class="wrap top"><span class="brand" data-i18n="brand">مسار</span><div class="tools"><div class="lang" role="group" aria-label="اللغة" data-i18n-aria="lang"><button type="button" data-lang="ar" lang="ar" aria-pressed="true">العربية</button><button type="button" data-lang="en" lang="en" aria-pressed="false">English</button></div><button class="burger x" id="closeMenu" aria-label="أغلق القائمة" data-i18n-aria="menu.close"><i></i><i></i></button></div></div>
-<nav class="wrap"><ul>
-<li><a href="#citizen" data-i18n="nav.citizen">ماذا يتغيّر لك</a></li>
-<li><a href="#how" data-i18n="nav.how">كيف يعمل</a></li>
-<li><a href="#try" data-i18n="nav.try">جرّب الإشارة</a></li>
-<li><a href="#ambulance" data-i18n="nav.ambulance">الإسعاف</a></li>
-<li><a href="#numbers" data-i18n="nav.numbers">الأرقام</a></li>
-<li><a href="#masar" data-i18n="nav.masar">تطبيق مسار</a></li>
-<li><a href="#compare" data-i18n="nav.compare">ما يميّزنا</a></li>
-<li><a href="#palestine" data-i18n="nav.palestine">لماذا فلسطين</a></li>
-<li><a href="#faq" data-i18n="nav.faq">أسئلة شائعة</a></li>
-</ul></nav></dialog>
+      <!-- تطبيق مسار -->
+      <section class="app" id="masar">
+        <div class="wrap">
+          <h2 data-i18n="app.h">تطبيق مسار: طريقك أقصر، وصولك أسرع</h2>
+          <div class="cols">
+            <div>
+              <p class="lead" data-i18n="app.p">
+                تطبيق ملاحة عربي يعمل الآن لمحافظة رام الله والبيرة وقراها، على خريطة الطرق الحقيقية من OpenStreetMap. يقارن أقصر طريق،
+                وأسرع طريق بدون زحمة، والطريق الذي ينصح به «مسار» حسب الزحمة، وقد يختار طريقاً أطول قليلاً إذا كان أسرع.
+              </p>
+              <div class="pairs">
+                <div>
+                  <h3 data-i18n="app.1h">ملاحة حيّة</h3>
+                  <p data-i18n="app.1p">بالـ GPS مع تعليمات صوتية بالعربية، ويعيد حساب الطريق إذا خرجت عنه.</p>
+                </div>
+                <div>
+                  <h3 data-i18n="app.2h">بلاغات المواطنين</h3>
+                  <p data-i18n="app.2p">زحمة، حادث، حاجز، طريق مسكّر، خطر على الطريق.</p>
+                </div>
+                <div>
+                  <h3 data-i18n="app.3h">يعمل بدون إنترنت</h3>
+                  <p data-i18n="app.3p">بالعربية والإنجليزية، على الموبايل والمتصفح.</p>
+                </div>
+                <div>
+                  <h3 data-i18n="app.4h">محرك توجيه حقيقي</h3>
+                  <p data-i18n="app.4p">خوارزمية A* ومعادلة زحمة على منحنى BPR، مع اختبارات آلية.</p>
+                </div>
+              </div>
+              <p class="muted honest" style="margin: 32px 0 24px" data-i18n="app.honest">
+                <b>بصراحة:</b>
+                الزحمة في «مسار» اليوم محاكاة والأوقات تقديرية، وخريطة OpenStreetMap لا تعرف كل الحواجز والبوابات المغلقة.
+              </p>
+              <div class="row">
+                <a class="btn full" href="https://masar-palestine.netlify.app/" target="_blank" rel="noopener" data-i18n="app.open">
+                  افتح التطبيق
+                </a>
+                <a class="btn" href="https://github.com/Mohammad-Abulibdeh/MASAR" target="_blank" rel="noopener" data-i18n="app.code">
+                  الكود على GitHub
+                </a>
+              </div>
+            </div>
+            <div class="phones">
+              <img data-p=".1" src="images/masar-home.jpg" alt="الشاشة الرئيسية في تطبيق مسار" data-i18n-alt="app.img1" />
+              <img data-p="-.06" src="images/masar-routes.jpg" alt="اقتراح المسار مع البدائل" data-i18n-alt="app.img2" />
+              <img data-p=".16" src="images/masar-drive.jpg" alt="الملاحة الحية" data-i18n-alt="app.img3" />
+            </div>
+          </div>
+          <div class="link">
+            <h3 data-i18n="link.h">كيف تكمّل الإشارة التطبيق؟</h3>
+            <ol>
+              <li data-i18n="link.1">الإشارة تعرف عدد السيارات المنتظرة.</li>
+              <li data-i18n="link.2">Raspberry Pi يرسل القراءة عبر Wi-Fi.</li>
+              <li data-i18n="link.3">التطبيق يستبدل الزحمة المحاكاة ببيانات حقيقية.</li>
+              <li data-i18n="link.4">المواطن يتجنّب الأزمة قبل أن يصلها.</li>
+            </ol>
+            <p class="muted" style="margin-top: 12px" data-i18n="link.p">
+              هذا الربط هو خطوتنا القادمة، ونبدأه في البيئة التجريبية بتقاطعين أو ثلاثة.
+            </p>
+          </div>
+        </div>
+      </section>
 
-<main>
-<section class="hero" id="top">
-<div class="scene"><svg class="l" data-h=".42" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#F7DDAA" d="M-400 1500 L-400 388 -375 386 -350 383 -325 380 -300 376 -275 373 -250 371 -225 370 -200 370 -175 373 -150 377 -125 383 -100 390 -75 398 -50 406 -25 414 0 420 25 425 50 429 75 430 100 430 125 428 150 425 175 422 200 418 225 415 250 413 275 412 300 411 325 412 350 413 375 414 400 415 425 415 450 413 475 411 500 406 525 401 550 394 575 387 600 380 625 373 650 368 675 364 700 362 725 363 750 365 775 369 800 374 825 380 850 386 875 392 900 397 925 401 950 403 975 405 1000 405 1025 405 1050 404 1075 404 1100 404 1125 406 1150 408 1175 412 1200 416 1225 421 1250 426 1275 430 1300 433 1325 435 1350 435 1375 433 1400 428 1425 423 1450 416 1475 408 1500 400 1525 393 1550 387 1575 382 1600 379 1625 377 1650 377 1675 378 1700 380 1725 382 1750 384 1775 386 1800 386 1825 385 1850 384 1875 382 1900 380 1925 378 1950 377 1975 377 2000 378 L2000 1500Z"/></svg><h1 class="word" data-h=".32" data-i18n="brand">مسار</h1><svg class="l" data-h=".24" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect x="60" y="429" width="46" height="86" fill="#F3D6A4"/><path d="M72 463v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M84 463v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="108" y="406" width="46" height="104" fill="#FBEACB"/><path d="M114 406a17 17 0 0 1 34 0z" fill="#FBEACB"/><path d="M120 440v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M132 440v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="156" y="431" width="70" height="68" fill="#F3D6A4"/><path d="M168 465v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M204 465v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="330" y="391" width="46" height="68" fill="#F3D6A4"/><path d="M342 425v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M354 425v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="378" y="383" width="46" height="68" fill="#FBEACB"/><path d="M384 383a17 17 0 0 1 34 0z" fill="#FBEACB"/><path d="M390 417v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M402 417v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="610" y="362" width="46" height="104" fill="#F3D6A4"/><path d="M616 362a17 17 0 0 1 34 0z" fill="#F3D6A4"/><path d="M622 396v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M634 396v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="658" y="369" width="46" height="104" fill="#FBEACB"/><path d="M670 403v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M682 403v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="706" y="375" width="46" height="104" fill="#F3D6A4"/><path d="M718 409v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M730 409v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="860" y="421" width="46" height="68" fill="#F3D6A4"/><path d="M872 455v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M884 455v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="908" y="407" width="46" height="86" fill="#FBEACB"/><path d="M920 441v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M932 441v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="1130" y="421" width="46" height="104" fill="#F3D6A4"/><path d="M1136 421a17 17 0 0 1 34 0z" fill="#F3D6A4"/><path d="M1142 455v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M1154 455v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="1178" y="463" width="70" height="68" fill="#FBEACB"/><path d="M1196 463a17 17 0 0 1 34 0z" fill="#FBEACB"/><path d="M1190 497v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M1226 497v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="1226" y="427" width="70" height="104" fill="#F3D6A4"/><path d="M1244 427a17 17 0 0 1 34 0z" fill="#F3D6A4"/><path d="M1238 461v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M1274 461v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="1400" y="396" width="70" height="104" fill="#F3D6A4"/><path d="M1418 396a17 17 0 0 1 34 0z" fill="#F3D6A4"/><path d="M1412 430v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M1448 430v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="1448" y="386" width="46" height="104" fill="#FBEACB"/><path d="M1454 386a17 17 0 0 1 34 0z" fill="#FBEACB"/><path d="M1460 420v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M1472 420v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path fill="#EFCB97" d="M-400 1500 L-400 475 -375 477 -350 479 -325 480 -300 481 -275 481 -250 480 -225 480 -200 479 -175 479 -150 479 -125 479 -100 480 -75 480 -50 481 -25 482 0 482 25 483 50 482 75 481 100 479 125 476 150 473 175 468 200 463 225 457 250 450 275 444 300 437 325 431 350 426 375 421 400 417 425 415 450 414 475 414 500 415 525 417 550 419 575 423 600 427 625 431 650 435 675 438 700 442 725 445 750 447 775 449 800 451 825 452 850 454 875 455 900 456 925 458 950 460 975 463 1000 466 1025 470 1050 474 1075 478 1100 483 1125 487 1150 491 1175 494 1200 496 1225 497 1250 497 1275 496 1300 494 1325 490 1350 486 1375 480 1400 475 1425 468 1450 462 1475 455 1500 450 1525 444 1550 440 1575 436 1600 433 1625 431 1650 430 1675 429 1700 429 1725 430 1750 430 1775 431 1800 431 1825 431 1850 431 1875 430 1900 430 1925 429 1950 428 1975 428 2000 427 L2000 1500Z"/></svg><svg class="l" data-h=".1" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g transform="translate(70 517) scale(1.1)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#A88A5C"/><g fill="#B4BC86"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><g transform="translate(330 510) scale(0.9)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#A88A5C"/><g fill="#B4BC86"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><g transform="translate(560 527) scale(1)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#A88A5C"/><g fill="#B4BC86"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><g transform="translate(1090 562) scale(1.2)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#A88A5C"/><g fill="#B4BC86"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><g transform="translate(1190 548) scale(0.9)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#A88A5C"/><g fill="#B4BC86"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><g transform="translate(1470 529) scale(1.1)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#A88A5C"/><g fill="#B4BC86"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><path fill="#DDE1B8" d="M-400 1500 L-400 543 -375 539 -350 535 -325 531 -300 527 -275 524 -250 521 -225 519 -200 516 -175 515 -150 513 -125 512 -100 512 -75 511 -50 511 -25 511 0 511 25 510 50 510 75 510 100 510 125 509 150 509 175 508 200 507 225 507 250 506 275 505 300 505 325 504 350 504 375 505 400 506 425 507 450 508 475 511 500 513 525 516 550 520 575 524 600 528 625 532 650 537 675 542 700 546 725 550 750 554 775 558 800 561 825 563 850 565 875 567 900 567 925 568 950 567 975 566 1000 564 1025 562 1050 559 1075 557 1100 554 1125 551 1150 547 1175 544 1200 541 1225 538 1250 536 1275 533 1300 531 1325 530 1350 528 1375 527 1400 526 1425 525 1450 524 1475 523 1500 522 1525 521 1550 519 1575 518 1600 517 1625 515 1650 513 1675 511 1700 509 1725 507 1750 505 1775 503 1800 501 1825 499 1850 498 1875 497 1900 497 1925 497 1950 497 1975 498 2000 500 L2000 1500Z"/><path d="M700 800C760 700 1010 690 980 640C950 595 720 620 740 575C756 545 850 548 846 526" fill="none" stroke="#FFF9EC" stroke-width="40" stroke-linecap="round"/><path d="M700 800C760 700 1010 690 980 640C950 595 720 620 740 575C756 545 850 548 846 526" fill="none" stroke="#D9B27C" stroke-width="3" stroke-dasharray="16 14"/><g transform="translate(846 524)"><ellipse rx="20" ry="6" fill="#33204A" opacity=".2"/><path d="M0 0C-12 -26 -36 -42 -36 -70a36 36 0 0 1 72 0C36 -42 12 -26 0 0z" fill="#33204A"/><circle cy="-70" r="14" fill="#FFF0D3"/></g></svg><svg class="l" data-h="0" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g transform="translate(480 683) scale(1.3)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#8F7350"/><g fill="#9FA972"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><g transform="translate(1290 683) scale(1.5)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#8F7350"/><g fill="#9FA972"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><path fill="#FFF9EC" d="M-400 1500 L-400 662 -375 662 -350 663 -325 665 -300 666 -275 669 -250 671 -225 674 -200 677 -175 680 -150 682 -125 685 -100 687 -75 689 -50 690 -25 691 0 691 25 691 50 691 75 689 100 688 125 687 150 685 175 683 200 682 225 681 250 680 275 679 300 678 325 678 350 678 375 677 400 677 425 677 450 676 475 676 500 675 525 673 550 671 575 669 600 667 625 664 650 662 675 659 700 657 725 655 750 653 775 652 800 651 825 651 850 652 875 652 900 654 925 656 950 658 975 660 1000 662 1025 664 1050 666 1075 668 1100 669 1125 671 1150 671 1175 672 1200 673 1225 673 1250 673 1275 673 1300 674 1325 675 1350 675 1375 677 1400 678 1425 680 1450 682 1475 684 1500 686 1525 688 1550 690 1575 691 1600 692 1625 693 1650 693 1675 692 1700 691 1725 689 1750 687 1775 685 1800 683 1825 680 1850 677 1875 675 1900 672 1925 670 1950 669 1975 667 2000 666 L2000 1500Z"/></svg></div>
-<div class="ground"><div class="wrap">
-<h2 data-i18n="hero.tag">إشارة مرور تقرأ الطريق قبل أن تتغيّر</h2>
-<div><p data-i18n="hero.text">تعطي الأخضر للاتجاه الأكثر سيارات، ولا تترك أي شارع ينتظر بلا نهاية، وتفتح الطريق لسيارة الإسعاف بعد إيقاف السير المتعارض بأمان.</p>
-<div class="row" style="margin-top:24px"><a class="btn full" href="#how" data-i18n="hero.how">كيف يعمل؟</a><a class="btn" href="#masar" data-i18n="nav.masar">تطبيق مسار</a></div></div>
-<p class="note" data-i18n="hero.note">مشروع طلابي فلسطيني. <b>مُجرَّب في بيئة عملية:</b> النظام يعمل على مجسّم تقاطع في بيئة تجريبية، ولم يُطبَّق على أرض الواقع بعد.</p>
-</div></div>
-</section>
+      <!-- أين استُخدمت الفكرة؟ -->
+      <section class="where" id="where">
+        <div class="wrap">
+          <h2 data-i18n="where.h">أين استُخدمت الفكرة، وأين يمكن أن نطبّقها؟</h2>
+          <div class="pairs">
+            <div>
+              <h3 data-i18n="where.1h">طُبّقت في بيتسبرغ، الولايات المتحدة</h3>
+              <p data-i18n="where.1p">نظام Surtrac: كل إشارة تقرر توقيتها بنفسها حسب السيارات القادمة.</p>
+            </div>
+            <div>
+              <h3 data-i18n="where.2h">طُبّقت في دنفر وفلوريدا</h3>
+              <p data-i18n="where.2p">أنظمة تعطي الأخضر لسيارات الطوارئ عند اقترابها من التقاطع.</p>
+            </div>
+            <div>
+              <h3 data-i18n="where.3h">نقترحها لتقاطعات مدننا المزدحمة</h3>
+              <p data-i18n="where.3p">رام الله والبيرة ونابلس والخليل، حيث أعلى أعداد الحوادث.</p>
+            </div>
+            <div>
+              <h3 data-i18n="where.4h">نقترحها للطرق المؤدية للمستشفيات</h3>
+              <p data-i18n="where.4p">أفضل مكان لتجربة ميزة الإسعاف أولاً: أثر مباشر على حياة الناس.</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
-<section id="citizen"><div class="wrap">
-<h2 data-i18n="cit.h">ماذا يتغيّر في يومك؟</h2>
-<p class="lead" data-i18n="cit.p">الإشارة التقليدية تعمل بساعة ثابتة، حتى لو لم تكن هناك سيارة واحدة في الاتجاه الآخر. إشارتنا ترى السيارات المنتظرة وتوزّع الوقت حسبها.</p>
-<div class="pairs">
-<div><h3 data-i18n="cit.1h">لا انتظار أمام شارع فارغ</h3><p data-i18n="cit.1p">إذا فرغ الاتجاه الأخضر تنتقل الإشارة مبكراً لمن ينتظر.</p></div>
-<div><h3 data-i18n="cit.2h">دورك مضمون</h3><p data-i18n="cit.2p">حتى لو كان شارعك هادئاً، لانتظارك حدّ أقصى لا يتجاوزه.</p></div>
-<div><h3 data-i18n="cit.3h">طريق أسرع للإسعاف</h3><p data-i18n="cit.3p">عند اقتراب سيارة إسعاف تتحول الإشارات خطوة خطوة وبأمان لتفتح لها الطريق.</p></div>
-<div><h3 data-i18n="cit.4h">وقود وتلوث أقل</h3><p data-i18n="cit.4p">توقف أقل يعني محركات تعمل في مكانها لوقت أقل.</p></div>
-</div></div></section>
+      <!-- جدول المقارنة -->
+      <section id="compare">
+        <div class="wrap">
+          <h2 data-i18n="cmp.h">ما الذي يميّزنا؟</h2>
+          <p class="lead" data-i18n="cmp.p">مقارنة بالإشارة التقليدية وبفكرة العدّ البسيط الشائعة في المشاريع المشابهة.</p>
+          <div class="tbl" tabindex="0" role="region" aria-label="جدول المقارنة" data-i18n-aria="cmp.aria">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="th.0">الميزة</th>
+                  <th data-i18n="res.fixed">توقيت ثابت</th>
+                  <th data-i18n="th.2">العدّ البسيط</th>
+                  <th data-i18n="brand">مسار</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-i18n="r1.0">يتكيّف مع عدد السيارات</td>
+                  <td data-i18n="r1.1">لا</td>
+                  <td data-i18n="r1.2">نعم</td>
+                  <td data-i18n="r1.2">نعم</td>
+                </tr>
+                <tr>
+                  <td data-i18n="r2.0">يمرّر الطابور كاملاً ولا يبدّل بعد كل سيارة</td>
+                  <td data-i18n="r1.1">لا</td>
+                  <td data-i18n="r2.2">يختلف</td>
+                  <td data-i18n="r2.3">نعم، حتى يفرغ الطريق</td>
+                </tr>
+                <tr>
+                  <td data-i18n="r3.0">لا يترك اتجاهاً هادئاً ينتظر بلا نهاية</td>
+                  <td data-i18n="r1.2">نعم</td>
+                  <td data-i18n="r3.2">غالباً لا</td>
+                  <td data-i18n="r3.3">نعم، بحدّ أقصى للانتظار</td>
+                </tr>
+                <tr>
+                  <td data-i18n="r4.0">أحمر للجميع قبل كل أخضر</td>
+                  <td data-i18n="r1.2">نعم</td>
+                  <td data-i18n="r2.2">يختلف</td>
+                  <td data-i18n="r4.3">دائماً</td>
+                </tr>
+                <tr>
+                  <td data-i18n="r5.0">أولوية لسيارة الإسعاف بالكاميرا</td>
+                  <td data-i18n="r1.1">لا</td>
+                  <td data-i18n="r5.2">نادراً</td>
+                  <td data-i18n="r1.2">نعم</td>
+                </tr>
+                <tr>
+                  <td data-i18n="r6.0">يستمر بالعمل إذا انقطع الاتصال</td>
+                  <td data-i18n="r6.1">لا ينطبق</td>
+                  <td data-i18n="r6.1">لا ينطبق</td>
+                  <td data-i18n="r1.2">نعم</td>
+                </tr>
+                <tr>
+                  <td data-i18n="r7.0">يعمل بدون إنترنت</td>
+                  <td data-i18n="r1.2">نعم</td>
+                  <td data-i18n="r2.2">يختلف</td>
+                  <td data-i18n="r1.2">نعم</td>
+                </tr>
+                <tr>
+                  <td data-i18n="r8.0">مرتبط بتطبيق ملاحة للمواطنين</td>
+                  <td data-i18n="r1.1">لا</td>
+                  <td data-i18n="r1.1">لا</td>
+                  <td data-i18n="r8.3">نعم، تطبيق مسار</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
-<section class="how" id="how"><div class="wrap">
-<h2 data-i18n="how.h">كيف يعمل النظام؟</h2>
-<p class="lead" data-i18n="how.p">كل طريقين متقابلين يعملان معاً كزوج: الشمال مع الجنوب، والشرق مع الغرب. كل ثانية تقارن الخوارزمية عدد السيارات على الزوجين وتقرر: نبقى أم نبدّل؟</p>
-<ol class="path">
-<li><b>1</b><h3 data-i18n="how.1h">تعدّ المنتظرين</h3><p data-i18n="how.1p">كم سيارة تنتظر على كل طريق، وكم ثانية انتظر كل زوج على الأحمر.</p></li>
-<li><b>2</b><h3 data-i18n="how.2h">الأخضر للأكثر</h3><p data-i18n="how.2p">يأخذه الزوج الذي عليه سيارات أكثر. وإذا تعادلا، فالدور للطرف الآخر.</p></li>
-<li><b>3</b><h3 data-i18n="how.3h">تمرّر الطابور كاملاً</h3><p data-i18n="how.3p">ثانيتان للانطلاق وثانيتان لكل سيارة، من 5 إلى 40 ثانية. ويطول الأخضر إذا وصلت سيارات جديدة.</p></li>
-<li><b>4</b><h3 data-i18n="how.4h">تبدّل عند الحاجة فقط</h3><p data-i18n="how.4p">كل تبديل يكلّف 7 ثوانٍ لا تتحرك فيها أي سيارة، لذلك لا تبدّل بعد كل سيارة.</p></li>
-</ol>
-<div class="rules"><div><h3 data-i18n="rule.h">متى تتغيّر الإشارة؟</h3><p class="muted" data-i18n="rule.p">بعد 5 ثوانٍ على الأقل من الأخضر، وإذا كان هناك من ينتظر في الطرف الآخر، يكفي سبب واحد من ثلاثة.</p></div>
-<ul><li data-i18n="rule.1">الطرف الأخضر فرغ من السيارات.</li><li data-i18n="rule.2">الطرف الآخر انتظر 120 ثانية.</li><li data-i18n="rule.3">انتهى وقت التمرير، والطرف الآخر عنده سيارتان أكثر على الأقل.</li></ul></div>
-<ul class="safe" aria-label="تسلسل الأمان عند كل تبديل" data-i18n-aria="safe.aria"><li><i style="background:var(--green)"></i><span data-i18n="safe.1">أخضر</span></li><li><i style="background:var(--amber)"></i><span data-i18n="safe.2">أصفر 3 ثوانٍ</span></li><li><i style="background:var(--red)"></i><span data-i18n="safe.3">أحمر للجميع ثانيتان</span></li><li><i style="background:var(--green)"></i><span data-i18n="safe.4">أخضر للطرف التالي</span></li></ul>
-<p class="sum" data-i18n="safe.p">لا يُضاء أخضران متعارضان معاً أبداً، وكل تبديل يمرّ بهذا التسلسل.</p>
-<div class="result"><div><span class="big" data-i18n="res.n">23.8 ث</span><b data-i18n="res.b">متوسط التأخير لكل سيارة</b></div><p data-i18n="res.p">مقابل 34.2 ثانية للإشارة الثابتة، في محاكاة على 49 مستوى زحمة. المحاكاة مبسّطة بلا انعطافات ولا مشاة، فهي تقارن الخوارزميات ببعضها ولا تتنبأ بأرقام تقاطع حقيقي.</p></div>
-</div></section>
+      <!-- لماذا يناسب فلسطين؟ -->
+      <section class="fit" id="palestine">
+        <div class="wrap">
+          <h2 data-i18n="fit.h">لماذا يناسب فلسطين؟</h2>
+          <div class="pairs">
+            <div>
+              <h3 data-i18n="fit.1h">قطع متوفرة ومنخفضة التكلفة</h3>
+              <p data-i18n="fit.1p">Arduino و Raspberry Pi وكاميرا USB، كلها متوفرة في السوق المحلي ولا تحتاج رخصاً مستوردة.</p>
+            </div>
+            <div>
+              <h3 data-i18n="fit.2h">لا يحتاج إنترنت</h3>
+              <p data-i18n="fit.2p">القرار يُتخذ داخل النظام نفسه، فيستمر العمل عند ضعف الشبكة أو انقطاعها.</p>
+            </div>
+            <div>
+              <h3 data-i18n="fit.3h">استهلاك كهرباء منخفض</h3>
+              <p data-i18n="fit.3p">يعمل على 5 فولت، ما يفتح الباب لتشغيله بلوح شمسي وبطارية عند انقطاع الكهرباء.</p>
+            </div>
+            <div>
+              <h3 data-i18n="fit.4h">مصمَّم لمدننا المزدحمة</h3>
+              <p data-i18n="fit.4p">ذروة المدارس والأسواق تتغير من يوم لآخر، ولا يناسبها توقيت ثابت.</p>
+            </div>
+            <div>
+              <h3 data-i18n="fit.5h">كل دقيقة للإسعاف ثمينة</h3>
+              <p data-i18n="fit.5p">عندما يطول طريق الإسعاف خارج المدن، يصبح توفير الوقت داخلها أهم.</p>
+            </div>
+            <div>
+              <h3 data-i18n="fit.6h">صُنع بأيدٍ فلسطينية</h3>
+              <p data-i18n="fit.6p">صمّمه ونفّذه طلاب فلسطينيون، ويمكن صيانته وتطويره محلياً.</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
-<section class="sim" id="try"><div class="wrap">
-<h2 data-i18n="sim.h">جرّب الإشارة بنفسك</h2>
-<p class="lead" data-i18n="sim.p">هذه خوارزمية المشروع نفسها تعمل داخل الصفحة. أضف سيارات إلى أي طريق وراقب متى تبدّل الإشارة، ولماذا.</p>
-<div class="simgrid"><svg viewBox="0 0 800 800" role="img" aria-label="تقاطع بأربع إشارات تعمل بخوارزمية المشروع، تنتظر السيارات وتتحرك حسب الإشارات" data-i18n-aria="sim.aria"><path d="M330 0h140v330h330v140H470v330H330V470H0V330h330z" fill="#CDBB9C"/><g stroke="#FFF9EC" stroke-width="5" stroke-dasharray="22 18"><path d="M400 0v306M400 494v306M0 400h306M494 400h306"/></g><g stroke="#FFF9EC" stroke-width="8"><path d="M404 466h62M334 334h62M334 404v62M466 334v62"/></g><g id="cars"></g><g class="sg" data-sig="BR" data-c="R" transform="translate(512 512)"><rect x="-19" y="-46" width="38" height="92" rx="14" fill="#33204A"/><circle class="R" cy="-28" r="11" fill="#FF6B62"/><circle class="Y" r="11" fill="#FFC24A"/><circle class="G" cy="28" r="11" fill="#58D08D"/></g><g class="sg" data-sig="TL" data-c="R" transform="translate(288 288)"><rect x="-19" y="-46" width="38" height="92" rx="14" fill="#33204A"/><circle class="R" cy="-28" r="11" fill="#FF6B62"/><circle class="Y" r="11" fill="#FFC24A"/><circle class="G" cy="28" r="11" fill="#58D08D"/></g><g class="sg" data-sig="BL" data-c="R" transform="translate(288 512)"><rect x="-19" y="-46" width="38" height="92" rx="14" fill="#33204A"/><circle class="R" cy="-28" r="11" fill="#FF6B62"/><circle class="Y" r="11" fill="#FFC24A"/><circle class="G" cy="28" r="11" fill="#58D08D"/></g><g class="sg" data-sig="TR" data-c="R" transform="translate(512 288)"><rect x="-19" y="-46" width="38" height="92" rx="14" fill="#33204A"/><circle class="R" cy="-28" r="11" fill="#FF6B62"/><circle class="Y" r="11" fill="#FFC24A"/><circle class="G" cy="28" r="11" fill="#58D08D"/></g><text x="585" y="756" text-anchor="middle" font-family="Lalezar,sans-serif" font-size="36" fill="#33204A" data-i18n="from.BR">من الجنوب</text><text x="215" y="62" text-anchor="middle" font-family="Lalezar,sans-serif" font-size="36" fill="#33204A" data-i18n="from.TL">من الشمال</text><text x="112" y="526" text-anchor="middle" font-family="Lalezar,sans-serif" font-size="36" fill="#33204A" data-i18n="from.BL">من الغرب</text><text x="688" y="296" text-anchor="middle" font-family="Lalezar,sans-serif" font-size="36" fill="#33204A" data-i18n="from.TR">من الشرق</text></svg>
-<div><div class="now"><p id="phase" data-c="R"></p><p id="why"></p></div>
-<div id="steps"></div>
-<div class="row"><button class="btn" data-pre="even" data-i18n="pre.even">10 على كل طريق</button><button class="btn" data-pre="side" data-i18n="pre.side">زحمة شرقاً وغرباً</button><button class="btn" data-pre="one" data-i18n="pre.one">سيارة واحدة فقط</button><button class="btn" data-pre="clear" data-i18n="pre.clear">أفرغ الطرق</button></div>
-<div class="opts"><label><input type="checkbox" id="auto" checked><span data-i18n="sim.auto">السيارات تستمر بالوصول</span></label>
-<fieldset><legend data-i18n="sim.speed">السرعة</legend><label><input type="radio" name="speed" value="1"><bdi dir="ltr">×1</bdi></label><label><input type="radio" name="speed" value="2" checked><bdi dir="ltr">×2</bdi></label><label><input type="radio" name="speed" value="5"><bdi dir="ltr">×5</bdi></label></fieldset>
-<button class="btn" id="pause"></button></div></div>
-</div></div></section>
+      <!-- أسئلة شائعة -->
+      <section class="faq" id="faq">
+        <div class="wrap">
+          <h2 data-i18n="faq.h">أسئلة شائعة</h2>
+          <div>
+            <details open>
+              <summary data-i18n="faq.1q">هل النظام مركّب في شوارعنا الآن؟</summary>
+              <p data-i18n="faq.1a">
+                ليس بعد. النظام يعمل في بيئة عملية تجريبية على مجسّم تقاطع، والخطوة التالية تجربته على تقاطع حقيقي بالتعاون مع الجهات
+                المختصة.
+              </p>
+            </details>
+            <details>
+              <summary data-i18n="faq.2q">إذا كنت وحدي في الشارع، هل سأنتظر طويلاً؟</summary>
+              <p data-i18n="faq.2a">
+                إذا كان الطرف الآخر فارغاً تتحول الإشارة لك خلال ثوانٍ. وإذا كان مزدحماً، فأقصى انتظار 120 ثانية، ثم أصفر وأحمر للجميع، أي نحو
+                126 ثانية على الأكثر حتى الأخضر.
+              </p>
+            </details>
+            <details>
+              <summary data-i18n="faq.3q">هل يمكن أن يُضاء أخضران معاً؟</summary>
+              <p data-i18n="faq.3a">
+                الطريقان المتقابلان يأخذان الأخضر معاً لأنهما لا يتقاطعان. أما الطريقان المتعارضان فلا: البرنامج يمرّ دائماً بالأصفر ثم بالأحمر
+                للجميع، و Arduino يرفض أي أمر متعارض.
+              </p>
+            </details>
+            <details>
+              <summary data-i18n="faq.4q">ماذا أفعل عندما تتغيّر الإشارة فجأة لسيارة إسعاف؟</summary>
+              <p data-i18n="faq.4a">التزم بالإشارة كالمعتاد وأفسح الطريق. النظام يوقف الاتجاهات الأخرى أولاً ثم يفتح طريق الإسعاف.</p>
+            </details>
+          </div>
+        </div>
+      </section>
 
-<section class="amb" id="ambulance"><div class="wrap">
-<div><h2 data-i18n="amb.h">أولوية لسيارة الإسعاف، بلا مخاطرة</h2>
-<p class="lead" data-i18n="amb.p">المرحلة الثانية من المشروع: كاميرا USB موصولة بـ Raspberry Pi تراقب الاتجاهات القادمة، وبرنامج رؤية حاسوبية يتعرّف على سيارة الإسعاف. لا تتحوّل الإشارة إلى الأخضر فوراً، بل بعد إيقاف السير المتعارض.</p>
-<ol class="line"><li data-i18n="amb.1">الكاميرا تلتقط الصور، والـ Raspberry Pi يتعرّف على الإسعاف ويحدد اتجاهه.</li><li data-i18n="amb.2">التأكيد من عدة صور متتالية لتجنّب الإنذار الكاذب.</li><li data-i18n="amb.3">يُرسل طلب أولوية إلى وحدة التحكم.</li><li data-i18n="amb.4">الاتجاه الأخضر الحالي: أصفر، ثم أحمر للجميع لإخلاء التقاطع.</li><li data-i18n="amb.5">أخضر لاتجاه الإسعاف حتى يعبر، ثم العودة للوضع الذكي.</li></ol></div>
-<div class="aside" data-p=".07"><h3 data-i18n="amb.ah">ماذا لو انقطع الاتصال؟</h3><p data-i18n="amb.ap">الأضواء يشغّلها Arduino وحده، ويرفض أي أمر يفتح طريقين متعارضين. وإذا انقطع الاتصال 3 ثوانٍ يعود تلقائياً إلى دورة عادية آمنة، فلا تنطفئ الإشارة ولا تعطي أخضر خاطئاً.</p></div>
-</div></section>
+      <!-- فريق المشروع -->
+      <section class="team">
+        <div class="wrap">
+          <h2 style="font-size: 26px" data-i18n="team.h">فريق المشروع</h2>
+          <p class="names" data-i18n="team.p">محمد سلاح، أحمد خليف، محمد أبو لبدة</p>
+        </div>
+        <div class="scene">
+          <svg class="l" data-h=".24" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <g fill="#F3D6A4">
+              <rect x="60" y="428" width="70" height="86" />
+              <use href="#window" x="72" y="462" />
+              <use href="#window" x="108" y="462" />
+            </g>
+            <g fill="#FBEACB">
+              <rect x="108" y="441" width="58" height="68" />
+              <use href="#window" x="120" y="475" />
+              <use href="#window" x="144" y="475" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="156" y="432" width="58" height="68" />
+              <use href="#window" x="168" y="466" />
+              <use href="#window" x="192" y="466" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="330" y="391" width="46" height="68" />
+              <use href="#window" x="342" y="425" />
+              <use href="#window" x="354" y="425" />
+            </g>
+            <g fill="#FBEACB">
+              <rect x="378" y="347" width="46" height="104" />
+              <use href="#dome" x="384" y="347" />
+              <use href="#window" x="390" y="381" />
+              <use href="#window" x="402" y="381" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="426" y="362" width="58" height="86" />
+              <use href="#dome" x="438" y="362" />
+              <use href="#window" x="438" y="396" />
+              <use href="#window" x="462" y="396" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="610" y="363" width="58" height="104" />
+              <use href="#dome" x="622" y="363" />
+              <use href="#window" x="622" y="397" />
+              <use href="#window" x="646" y="397" />
+            </g>
+            <g fill="#FBEACB">
+              <rect x="658" y="387" width="46" height="86" />
+              <use href="#window" x="670" y="421" />
+              <use href="#window" x="682" y="421" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="706" y="376" width="58" height="104" />
+              <use href="#window" x="718" y="410" />
+              <use href="#window" x="742" y="410" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="860" y="404" width="70" height="86" />
+              <use href="#window" x="872" y="438" />
+              <use href="#window" x="908" y="438" />
+            </g>
+            <g fill="#FBEACB">
+              <rect x="908" y="425" width="46" height="68" />
+              <use href="#dome" x="914" y="425" />
+              <use href="#window" x="920" y="459" />
+              <use href="#window" x="932" y="459" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="956" y="394" width="46" height="104" />
+              <use href="#dome" x="962" y="394" />
+              <use href="#window" x="968" y="428" />
+              <use href="#window" x="980" y="428" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="1130" y="458" width="70" height="68" />
+              <use href="#dome" x="1148" y="458" />
+              <use href="#window" x="1142" y="492" />
+              <use href="#window" x="1178" y="492" />
+            </g>
+            <g fill="#FBEACB">
+              <rect x="1178" y="462" width="46" height="68" />
+              <use href="#window" x="1190" y="496" />
+              <use href="#window" x="1202" y="496" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="1226" y="427" width="58" height="104" />
+              <use href="#window" x="1238" y="461" />
+              <use href="#window" x="1262" y="461" />
+            </g>
+            <g fill="#F3D6A4">
+              <rect x="1400" y="396" width="70" height="104" />
+              <use href="#window" x="1412" y="430" />
+              <use href="#window" x="1448" y="430" />
+            </g>
+            <g fill="#FBEACB">
+              <rect x="1448" y="384" width="70" height="104" />
+              <use href="#window" x="1460" y="418" />
+              <use href="#window" x="1496" y="418" />
+            </g>
+            <use href="#hill-houses" fill="#EFCB97" />
+          </svg>
+          <svg class="l" data-h=".1" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <use href="#tree" transform="translate(70 517) scale(1.1)" />
+            <use href="#tree" transform="translate(330 510) scale(0.9)" />
+            <use href="#tree" transform="translate(560 527) scale(1)" />
+            <use href="#tree" transform="translate(1090 562) scale(1.2)" />
+            <use href="#tree" transform="translate(1190 548) scale(0.9)" />
+            <use href="#tree" transform="translate(1470 529) scale(1.1)" />
+            <use href="#hill-trees" fill="#DDE1B8" />
+            <use href="#road" />
+          </svg>
+          <svg class="l" data-h="0" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <use href="#tree-front" transform="translate(480 683) scale(1.3)" />
+            <use href="#tree-front" transform="translate(1290 683) scale(1.5)" />
+            <use href="#hill-front" fill="#E0E4BE" />
+          </svg>
+        </div>
+      </section>
+    </main>
 
-<section class="num" id="numbers"><div class="wrap">
-<h2 data-i18n="num.h">الفكرة مجرّبة في العالم</h2>
-<p class="lead" data-i18n="num.p">مدن طبّقت إشارات تتكيّف مع حركة السير أو تعطي الأولوية لسيارات الطوارئ، وقاست النتائج قبل وبعد.</p>
-<div class="stats">
-<div><span class="big">26%</span><b data-i18n="num.1b">انخفاض في زمن الرحلة</b><small data-i18n="num.1s">Surtrac في بيتسبرغ، 9 تقاطعات، 2012</small></div>
-<div><span class="big">40%</span><b data-i18n="num.2b">انخفاض في وقت الانتظار</b><small data-i18n="num.2s">المصدر نفسه</small></div>
-<div><span class="big">21%</span><b data-i18n="num.3b">انخفاض متوقع في الانبعاثات</b><small data-i18n="num.2s">المصدر نفسه</small></div>
-<div><span class="big"><bdi dir="ltr">14–23%</bdi></span><b data-i18n="num.4b">أسرع في وصول الطوارئ</b><small data-i18n="num.4s">دنفر، نحو 70 ثانية لكل رحلة</small></div>
-<div><span class="big" data-i18n="num.5n">90 ث</span><b data-i18n="num.5b">متوسط التوفير لكل استجابة</b><small data-i18n="num.5s">مقاطعة سيمينول، فلوريدا</small></div>
-</div></div>
-<div class="scene band"><svg class="l" data-h=".42" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#F7DDAA" d="M-400 1500 L-400 388 -375 386 -350 383 -325 380 -300 376 -275 373 -250 371 -225 370 -200 370 -175 373 -150 377 -125 383 -100 390 -75 398 -50 406 -25 414 0 420 25 425 50 429 75 430 100 430 125 428 150 425 175 422 200 418 225 415 250 413 275 412 300 411 325 412 350 413 375 414 400 415 425 415 450 413 475 411 500 406 525 401 550 394 575 387 600 380 625 373 650 368 675 364 700 362 725 363 750 365 775 369 800 374 825 380 850 386 875 392 900 397 925 401 950 403 975 405 1000 405 1025 405 1050 404 1075 404 1100 404 1125 406 1150 408 1175 412 1200 416 1225 421 1250 426 1275 430 1300 433 1325 435 1350 435 1375 433 1400 428 1425 423 1450 416 1475 408 1500 400 1525 393 1550 387 1575 382 1600 379 1625 377 1650 377 1675 378 1700 380 1725 382 1750 384 1775 386 1800 386 1825 385 1850 384 1875 382 1900 380 1925 378 1950 377 1975 377 2000 378 L2000 1500Z"/></svg><h2 data-h=".06" data-i18n="pal.h">وفي فلسطين</h2><svg class="l" data-h=".24" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect x="60" y="428" width="70" height="86" fill="#F3D6A4"/><path d="M72 462v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M108 462v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="108" y="405" width="58" height="104" fill="#FBEACB"/><path d="M120 439v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M144 439v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="156" y="414" width="58" height="86" fill="#F3D6A4"/><path d="M168 414a17 17 0 0 1 34 0z" fill="#F3D6A4"/><path d="M168 448v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M192 448v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="330" y="389" width="70" height="68" fill="#F3D6A4"/><path d="M348 389a17 17 0 0 1 34 0z" fill="#F3D6A4"/><path d="M342 423v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M378 423v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="378" y="347" width="58" height="104" fill="#FBEACB"/><path d="M390 381v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M414 381v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="610" y="382" width="70" height="86" fill="#F3D6A4"/><path d="M628 382a17 17 0 0 1 34 0z" fill="#F3D6A4"/><path d="M622 416v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M658 416v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="658" y="405" width="46" height="68" fill="#FBEACB"/><path d="M670 439v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M682 439v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="706" y="393" width="46" height="86" fill="#F3D6A4"/><path d="M712 393a17 17 0 0 1 34 0z" fill="#F3D6A4"/><path d="M718 427v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M730 427v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="860" y="422" width="58" height="68" fill="#F3D6A4"/><path d="M872 456v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M896 456v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="908" y="389" width="46" height="104" fill="#FBEACB"/><path d="M920 423v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M932 423v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="956" y="412" width="58" height="86" fill="#F3D6A4"/><path d="M968 446v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M992 446v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="1130" y="422" width="58" height="104" fill="#F3D6A4"/><path d="M1142 456v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M1166 456v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="1178" y="462" width="46" height="68" fill="#FBEACB"/><path d="M1190 496v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M1202 496v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="1226" y="427" width="58" height="104" fill="#F3D6A4"/><path d="M1238 461v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M1262 461v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="1400" y="396" width="70" height="104" fill="#F3D6A4"/><path d="M1418 396a17 17 0 0 1 34 0z" fill="#F3D6A4"/><path d="M1412 430v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M1448 430v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="1448" y="384" width="70" height="104" fill="#FBEACB"/><path d="M1460 418v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M1496 418v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path fill="#EFCB97" d="M-400 1500 L-400 475 -375 477 -350 479 -325 480 -300 481 -275 481 -250 480 -225 480 -200 479 -175 479 -150 479 -125 479 -100 480 -75 480 -50 481 -25 482 0 482 25 483 50 482 75 481 100 479 125 476 150 473 175 468 200 463 225 457 250 450 275 444 300 437 325 431 350 426 375 421 400 417 425 415 450 414 475 414 500 415 525 417 550 419 575 423 600 427 625 431 650 435 675 438 700 442 725 445 750 447 775 449 800 451 825 452 850 454 875 455 900 456 925 458 950 460 975 463 1000 466 1025 470 1050 474 1075 478 1100 483 1125 487 1150 491 1175 494 1200 496 1225 497 1250 497 1275 496 1300 494 1325 490 1350 486 1375 480 1400 475 1425 468 1450 462 1475 455 1500 450 1525 444 1550 440 1575 436 1600 433 1625 431 1650 430 1675 429 1700 429 1725 430 1750 430 1775 431 1800 431 1825 431 1850 431 1875 430 1900 430 1925 429 1950 428 1975 428 2000 427 L2000 1500Z"/></svg><svg class="l" data-h=".1" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g transform="translate(70 517) scale(1.1)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#A88A5C"/><g fill="#B4BC86"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><g transform="translate(330 510) scale(0.9)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#A88A5C"/><g fill="#B4BC86"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><g transform="translate(560 527) scale(1)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#A88A5C"/><g fill="#B4BC86"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><g transform="translate(1090 562) scale(1.2)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#A88A5C"/><g fill="#B4BC86"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><g transform="translate(1190 548) scale(0.9)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#A88A5C"/><g fill="#B4BC86"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><g transform="translate(1470 529) scale(1.1)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#A88A5C"/><g fill="#B4BC86"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><path fill="#DDE1B8" d="M-400 1500 L-400 543 -375 539 -350 535 -325 531 -300 527 -275 524 -250 521 -225 519 -200 516 -175 515 -150 513 -125 512 -100 512 -75 511 -50 511 -25 511 0 511 25 510 50 510 75 510 100 510 125 509 150 509 175 508 200 507 225 507 250 506 275 505 300 505 325 504 350 504 375 505 400 506 425 507 450 508 475 511 500 513 525 516 550 520 575 524 600 528 625 532 650 537 675 542 700 546 725 550 750 554 775 558 800 561 825 563 850 565 875 567 900 567 925 568 950 567 975 566 1000 564 1025 562 1050 559 1075 557 1100 554 1125 551 1150 547 1175 544 1200 541 1225 538 1250 536 1275 533 1300 531 1325 530 1350 528 1375 527 1400 526 1425 525 1450 524 1475 523 1500 522 1525 521 1550 519 1575 518 1600 517 1625 515 1650 513 1675 511 1700 509 1725 507 1750 505 1775 503 1800 501 1825 499 1850 498 1875 497 1900 497 1925 497 1950 497 1975 498 2000 500 L2000 1500Z"/></svg><svg class="l" data-h="0" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g transform="translate(480 683) scale(1.3)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#8F7350"/><g fill="#9FA972"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><g transform="translate(1290 683) scale(1.5)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#8F7350"/><g fill="#9FA972"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><path fill="#E0E4BE" d="M-400 1500 L-400 662 -375 662 -350 663 -325 665 -300 666 -275 669 -250 671 -225 674 -200 677 -175 680 -150 682 -125 685 -100 687 -75 689 -50 690 -25 691 0 691 25 691 50 691 75 689 100 688 125 687 150 685 175 683 200 682 225 681 250 680 275 679 300 678 325 678 350 678 375 677 400 677 425 677 450 676 475 676 500 675 525 673 550 671 575 669 600 667 625 664 650 662 675 659 700 657 725 655 750 653 775 652 800 651 825 651 850 652 875 652 900 654 925 656 950 658 975 660 1000 662 1025 664 1050 666 1075 668 1100 669 1125 671 1150 671 1175 672 1200 673 1225 673 1250 673 1275 673 1300 674 1325 675 1350 675 1375 677 1400 678 1425 680 1450 682 1475 684 1500 686 1525 688 1550 690 1575 691 1600 692 1625 693 1650 693 1675 692 1700 691 1725 689 1750 687 1775 685 1800 683 1825 680 1850 677 1875 675 1900 672 1925 670 1950 669 1975 667 2000 666 L2000 1500Z"/></svg></div></section>
+    <!-- أسفل الصفحة: التنويه والمصادر -->
+    <footer>
+      <div class="wrap">
+        <p data-i18n="foot.p">جميع نتائج المشروع ناتجة عن بيئة عملية تجريبية (مجسّم ومحاكاة)، وليست من تطبيق على أرض الواقع.</p>
+        <h2 data-i18n="src.h">المصادر</h2>
+        <ul>
+          <li>
+            <a href="https://www.cmu.edu/piper/news/archives/2012/october/smart-signals.html" data-i18n="src.1">
+              جامعة كارنيغي ميلون، نتائج تجربة Surtrac (2012)
+            </a>
+          </li>
+          <li><a href="https://www.itskrs.its.dot.gov/2001-b00226" data-i18n="src.2">وزارة النقل الأمريكية، أولوية الطوارئ في دنفر</a></li>
+          <li>
+            <a href="https://www.itskrs.its.dot.gov/2025-b01994" data-i18n="src.3">
+              وزارة النقل الأمريكية، أولوية الطوارئ في مقاطعة سيمينول (2025)
+            </a>
+          </li>
+          <li><a href="https://alquds.com/ar/posts/235738" data-i18n="src.4">صحيفة القدس، إحصاءات الشرطة الفلسطينية لحوادث 2025</a></li>
+          <li><a href="https://github.com/Mohammad-Abulibdeh/MASAR" data-i18n="src.5">تطبيق مسار، المستودع على GitHub</a></li>
+          <li>
+            <a href="https://www.aljazeera.com/features/2018/1/10/the-paramedics-of-jerusalem" data-i18n="src.6">
+              الجزيرة، بيانات الهلال الأحمر الفلسطيني عن تأخير الإسعاف (2018)
+            </a>
+          </li>
+        </ul>
+      </div>
+    </footer>
 
-<section class="pale"><div class="wrap">
-<p class="lead" style="color:var(--ink);margin:0" data-i18n="pal.p">أرقام الشرطة الفلسطينية لعام 2025. لا تعني أن الإشارات سبب الحوادث، لكنها تُظهر حجم الحركة والضغط على طرقنا.</p>
-<div class="pal"><div><span class="big">15,088</span><b data-i18n="pal.1">حادث سير في 2025</b></div><div><span class="big">10,755</span><b data-i18n="pal.2">إصابة، منها 168 خطيرة</b></div><div><span class="big">108</span><b data-i18n="pal.3">وفيات، مقابل 111 في 2024</b></div></div>
-<p class="sum" data-i18n="pal.s"><b>رام الله والبيرة</b> الأعلى في الحوادث، تليها نابلس ثم الخليل. وبحسب الهلال الأحمر الفلسطيني، تتأخر سيارات الإسعاف عند الحواجز نحو 15 دقيقة في المتوسط (2018). مشروعنا لا يحلّ ذلك، لكنه يوفّر كل ثانية ممكنة داخل المدن.</p>
-</div></section>
-
-<section class="app" id="masar"><div class="wrap">
-<h2 data-i18n="app.h">تطبيق مسار: طريقك أقصر، وصولك أسرع</h2>
-<div class="cols"><div>
-<p class="lead" data-i18n="app.p">تطبيق ملاحة عربي يعمل الآن لمحافظة رام الله والبيرة وقراها، على خريطة الطرق الحقيقية من OpenStreetMap. يقارن أقصر طريق، وأسرع طريق بدون زحمة، والطريق الذي ينصح به «مسار» حسب الزحمة، وقد يختار طريقاً أطول قليلاً إذا كان أسرع.</p>
-<div class="pairs">
-<div><h3 data-i18n="app.1h">ملاحة حيّة</h3><p data-i18n="app.1p">بالـ GPS مع تعليمات صوتية بالعربية، ويعيد حساب الطريق إذا خرجت عنه.</p></div>
-<div><h3 data-i18n="app.2h">بلاغات المواطنين</h3><p data-i18n="app.2p">زحمة، حادث، حاجز، طريق مسكّر، خطر على الطريق.</p></div>
-<div><h3 data-i18n="app.3h">يعمل بدون إنترنت</h3><p data-i18n="app.3p">بالعربية والإنجليزية، على الموبايل والمتصفح.</p></div>
-<div><h3 data-i18n="app.4h">محرك توجيه حقيقي</h3><p data-i18n="app.4p">خوارزمية A* ومعادلة زحمة على منحنى BPR، مع اختبارات آلية.</p></div></div>
-<p class="muted honest" style="margin:32px 0 24px" data-i18n="app.honest"><b>بصراحة:</b> الزحمة في «مسار» اليوم محاكاة والأوقات تقديرية، وخريطة OpenStreetMap لا تعرف كل الحواجز والبوابات المغلقة.</p>
-<div class="row"><a class="btn full" href="https://masar-palestine.netlify.app/" target="_blank" rel="noopener" data-i18n="app.open">افتح التطبيق</a><a class="btn" href="https://github.com/Mohammad-Abulibdeh/MASAR" target="_blank" rel="noopener" data-i18n="app.code">الكود على GitHub</a></div></div>
-<div class="phones"><img data-p=".1" src="images/masar-home.jpg" alt="الشاشة الرئيسية في تطبيق مسار" data-i18n-alt="app.img1"><img data-p="-.06" src="images/masar-routes.jpg" alt="اقتراح المسار مع البدائل" data-i18n-alt="app.img2"><img data-p=".16" src="images/masar-drive.jpg" alt="الملاحة الحية" data-i18n-alt="app.img3"></div></div>
-<div class="link"><h3 data-i18n="link.h">كيف تكمّل الإشارة التطبيق؟</h3>
-<ol><li data-i18n="link.1">الإشارة تعرف عدد السيارات المنتظرة.</li><li data-i18n="link.2">Raspberry Pi يرسل القراءة عبر Wi-Fi.</li><li data-i18n="link.3">التطبيق يستبدل الزحمة المحاكاة ببيانات حقيقية.</li><li data-i18n="link.4">المواطن يتجنّب الأزمة قبل أن يصلها.</li></ol>
-<p class="muted" style="margin-top:12px" data-i18n="link.p">هذا الربط هو خطوتنا القادمة، ونبدأه في البيئة التجريبية بتقاطعين أو ثلاثة.</p></div>
-</div></section>
-
-<section class="where" id="where"><div class="wrap">
-<h2 data-i18n="where.h">أين استُخدمت الفكرة، وأين يمكن أن نطبّقها؟</h2>
-<div class="pairs">
-<div><h3 data-i18n="where.1h">طُبّقت في بيتسبرغ، الولايات المتحدة</h3><p data-i18n="where.1p">نظام Surtrac: كل إشارة تقرر توقيتها بنفسها حسب السيارات القادمة.</p></div>
-<div><h3 data-i18n="where.2h">طُبّقت في دنفر وفلوريدا</h3><p data-i18n="where.2p">أنظمة تعطي الأخضر لسيارات الطوارئ عند اقترابها من التقاطع.</p></div>
-<div><h3 data-i18n="where.3h">نقترحها لتقاطعات مدننا المزدحمة</h3><p data-i18n="where.3p">رام الله والبيرة ونابلس والخليل، حيث أعلى أعداد الحوادث.</p></div>
-<div><h3 data-i18n="where.4h">نقترحها للطرق المؤدية للمستشفيات</h3><p data-i18n="where.4p">أفضل مكان لتجربة ميزة الإسعاف أولاً: أثر مباشر على حياة الناس.</p></div>
-</div></div></section>
-
-<section id="compare"><div class="wrap">
-<h2 data-i18n="cmp.h">ما الذي يميّزنا؟</h2>
-<p class="lead" data-i18n="cmp.p">مقارنة بالإشارة التقليدية وبفكرة العدّ البسيط الشائعة في المشاريع المشابهة.</p>
-<div class="tbl" tabindex="0" role="region" aria-label="جدول المقارنة" data-i18n-aria="cmp.aria"><table>
-<thead><tr><th data-i18n="th.0">الميزة</th><th data-i18n="res.fixed">توقيت ثابت</th><th data-i18n="th.2">العدّ البسيط</th><th data-i18n="brand">مسار</th></tr></thead><tbody>
-<tr><td data-i18n="r1.0">يتكيّف مع عدد السيارات</td><td data-i18n="r1.1">لا</td><td data-i18n="r1.2">نعم</td><td data-i18n="r1.2">نعم</td></tr>
-<tr><td data-i18n="r2.0">يمرّر الطابور كاملاً ولا يبدّل بعد كل سيارة</td><td data-i18n="r1.1">لا</td><td data-i18n="r2.2">يختلف</td><td data-i18n="r2.3">نعم، حتى يفرغ الطريق</td></tr>
-<tr><td data-i18n="r3.0">لا يترك اتجاهاً هادئاً ينتظر بلا نهاية</td><td data-i18n="r1.2">نعم</td><td data-i18n="r3.2">غالباً لا</td><td data-i18n="r3.3">نعم، بحدّ أقصى للانتظار</td></tr>
-<tr><td data-i18n="r4.0">أحمر للجميع قبل كل أخضر</td><td data-i18n="r1.2">نعم</td><td data-i18n="r2.2">يختلف</td><td data-i18n="r4.3">دائماً</td></tr>
-<tr><td data-i18n="r5.0">أولوية لسيارة الإسعاف بالكاميرا</td><td data-i18n="r1.1">لا</td><td data-i18n="r5.2">نادراً</td><td data-i18n="r1.2">نعم</td></tr>
-<tr><td data-i18n="r6.0">يستمر بالعمل إذا انقطع الاتصال</td><td data-i18n="r6.1">لا ينطبق</td><td data-i18n="r6.1">لا ينطبق</td><td data-i18n="r1.2">نعم</td></tr>
-<tr><td data-i18n="r7.0">يعمل بدون إنترنت</td><td data-i18n="r1.2">نعم</td><td data-i18n="r2.2">يختلف</td><td data-i18n="r1.2">نعم</td></tr>
-<tr><td data-i18n="r8.0">مرتبط بتطبيق ملاحة للمواطنين</td><td data-i18n="r1.1">لا</td><td data-i18n="r1.1">لا</td><td data-i18n="r8.3">نعم، تطبيق مسار</td></tr>
-</tbody></table></div></div></section>
-
-<section class="fit" id="palestine"><div class="wrap">
-<h2 data-i18n="fit.h">لماذا يناسب فلسطين؟</h2>
-<div class="pairs">
-<div><h3 data-i18n="fit.1h">قطع متوفرة ومنخفضة التكلفة</h3><p data-i18n="fit.1p">Arduino و Raspberry Pi وكاميرا USB، كلها متوفرة في السوق المحلي ولا تحتاج رخصاً مستوردة.</p></div>
-<div><h3 data-i18n="fit.2h">لا يحتاج إنترنت</h3><p data-i18n="fit.2p">القرار يُتخذ داخل النظام نفسه، فيستمر العمل عند ضعف الشبكة أو انقطاعها.</p></div>
-<div><h3 data-i18n="fit.3h">استهلاك كهرباء منخفض</h3><p data-i18n="fit.3p">يعمل على 5 فولت، ما يفتح الباب لتشغيله بلوح شمسي وبطارية عند انقطاع الكهرباء.</p></div>
-<div><h3 data-i18n="fit.4h">مصمَّم لمدننا المزدحمة</h3><p data-i18n="fit.4p">ذروة المدارس والأسواق تتغير من يوم لآخر، ولا يناسبها توقيت ثابت.</p></div>
-<div><h3 data-i18n="fit.5h">كل دقيقة للإسعاف ثمينة</h3><p data-i18n="fit.5p">عندما يطول طريق الإسعاف خارج المدن، يصبح توفير الوقت داخلها أهم.</p></div>
-<div><h3 data-i18n="fit.6h">صُنع بأيدٍ فلسطينية</h3><p data-i18n="fit.6p">صمّمه ونفّذه طلاب فلسطينيون، ويمكن صيانته وتطويره محلياً.</p></div>
-</div></div></section>
-
-<section class="faq" id="faq"><div class="wrap">
-<h2 data-i18n="faq.h">أسئلة شائعة</h2>
-<div>
-<details open><summary data-i18n="faq.1q">هل النظام مركّب في شوارعنا الآن؟</summary><p data-i18n="faq.1a">ليس بعد. النظام يعمل في بيئة عملية تجريبية على مجسّم تقاطع، والخطوة التالية تجربته على تقاطع حقيقي بالتعاون مع الجهات المختصة.</p></details>
-<details><summary data-i18n="faq.2q">إذا كنت وحدي في الشارع، هل سأنتظر طويلاً؟</summary><p data-i18n="faq.2a">إذا كان الطرف الآخر فارغاً تتحول الإشارة لك خلال ثوانٍ. وإذا كان مزدحماً، فأقصى انتظار 120 ثانية، ثم أصفر وأحمر للجميع، أي نحو 126 ثانية على الأكثر حتى الأخضر.</p></details>
-<details><summary data-i18n="faq.3q">هل يمكن أن يُضاء أخضران معاً؟</summary><p data-i18n="faq.3a">الطريقان المتقابلان يأخذان الأخضر معاً لأنهما لا يتقاطعان. أما الطريقان المتعارضان فلا: البرنامج يمرّ دائماً بالأصفر ثم بالأحمر للجميع، و Arduino يرفض أي أمر متعارض.</p></details>
-<details><summary data-i18n="faq.4q">ماذا أفعل عندما تتغيّر الإشارة فجأة لسيارة إسعاف؟</summary><p data-i18n="faq.4a">التزم بالإشارة كالمعتاد وأفسح الطريق. النظام يوقف الاتجاهات الأخرى أولاً ثم يفتح طريق الإسعاف.</p></details>
-</div></div></section>
-
-<section class="team"><div class="wrap"><h2 style="font-size:26px" data-i18n="team.h">فريق المشروع</h2><p class="names" data-i18n="team.p">محمد سلاح، أحمد خليف، محمد أبو لبدة</p></div><div class="scene"><svg class="l" data-h=".24" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect x="60" y="428" width="70" height="86" fill="#F3D6A4"/><path d="M72 462v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M108 462v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="108" y="441" width="58" height="68" fill="#FBEACB"/><path d="M120 475v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M144 475v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="156" y="432" width="58" height="68" fill="#F3D6A4"/><path d="M168 466v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M192 466v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="330" y="391" width="46" height="68" fill="#F3D6A4"/><path d="M342 425v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M354 425v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="378" y="347" width="46" height="104" fill="#FBEACB"/><path d="M384 347a17 17 0 0 1 34 0z" fill="#FBEACB"/><path d="M390 381v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M402 381v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="426" y="362" width="58" height="86" fill="#F3D6A4"/><path d="M438 362a17 17 0 0 1 34 0z" fill="#F3D6A4"/><path d="M438 396v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M462 396v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="610" y="363" width="58" height="104" fill="#F3D6A4"/><path d="M622 363a17 17 0 0 1 34 0z" fill="#F3D6A4"/><path d="M622 397v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M646 397v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="658" y="387" width="46" height="86" fill="#FBEACB"/><path d="M670 421v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M682 421v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="706" y="376" width="58" height="104" fill="#F3D6A4"/><path d="M718 410v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M742 410v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="860" y="404" width="70" height="86" fill="#F3D6A4"/><path d="M872 438v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M908 438v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="908" y="425" width="46" height="68" fill="#FBEACB"/><path d="M914 425a17 17 0 0 1 34 0z" fill="#FBEACB"/><path d="M920 459v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M932 459v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="956" y="394" width="46" height="104" fill="#F3D6A4"/><path d="M962 394a17 17 0 0 1 34 0z" fill="#F3D6A4"/><path d="M968 428v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M980 428v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="1130" y="458" width="70" height="68" fill="#F3D6A4"/><path d="M1148 458a17 17 0 0 1 34 0z" fill="#F3D6A4"/><path d="M1142 492v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M1178 492v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="1178" y="462" width="46" height="68" fill="#FBEACB"/><path d="M1190 496v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M1202 496v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="1226" y="427" width="58" height="104" fill="#F3D6A4"/><path d="M1238 461v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M1262 461v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="1400" y="396" width="70" height="104" fill="#F3D6A4"/><path d="M1412 430v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M1448 430v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><rect x="1448" y="384" width="70" height="104" fill="#FBEACB"/><path d="M1460 418v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path d="M1496 418v-12a5 5 0 0 1 10 0v12z" fill="#D9B27C"/><path fill="#EFCB97" d="M-400 1500 L-400 475 -375 477 -350 479 -325 480 -300 481 -275 481 -250 480 -225 480 -200 479 -175 479 -150 479 -125 479 -100 480 -75 480 -50 481 -25 482 0 482 25 483 50 482 75 481 100 479 125 476 150 473 175 468 200 463 225 457 250 450 275 444 300 437 325 431 350 426 375 421 400 417 425 415 450 414 475 414 500 415 525 417 550 419 575 423 600 427 625 431 650 435 675 438 700 442 725 445 750 447 775 449 800 451 825 452 850 454 875 455 900 456 925 458 950 460 975 463 1000 466 1025 470 1050 474 1075 478 1100 483 1125 487 1150 491 1175 494 1200 496 1225 497 1250 497 1275 496 1300 494 1325 490 1350 486 1375 480 1400 475 1425 468 1450 462 1475 455 1500 450 1525 444 1550 440 1575 436 1600 433 1625 431 1650 430 1675 429 1700 429 1725 430 1750 430 1775 431 1800 431 1825 431 1850 431 1875 430 1900 430 1925 429 1950 428 1975 428 2000 427 L2000 1500Z"/></svg><svg class="l" data-h=".1" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g transform="translate(70 517) scale(1.1)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#A88A5C"/><g fill="#B4BC86"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><g transform="translate(330 510) scale(0.9)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#A88A5C"/><g fill="#B4BC86"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><g transform="translate(560 527) scale(1)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#A88A5C"/><g fill="#B4BC86"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><g transform="translate(1090 562) scale(1.2)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#A88A5C"/><g fill="#B4BC86"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><g transform="translate(1190 548) scale(0.9)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#A88A5C"/><g fill="#B4BC86"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><g transform="translate(1470 529) scale(1.1)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#A88A5C"/><g fill="#B4BC86"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><path fill="#DDE1B8" d="M-400 1500 L-400 543 -375 539 -350 535 -325 531 -300 527 -275 524 -250 521 -225 519 -200 516 -175 515 -150 513 -125 512 -100 512 -75 511 -50 511 -25 511 0 511 25 510 50 510 75 510 100 510 125 509 150 509 175 508 200 507 225 507 250 506 275 505 300 505 325 504 350 504 375 505 400 506 425 507 450 508 475 511 500 513 525 516 550 520 575 524 600 528 625 532 650 537 675 542 700 546 725 550 750 554 775 558 800 561 825 563 850 565 875 567 900 567 925 568 950 567 975 566 1000 564 1025 562 1050 559 1075 557 1100 554 1125 551 1150 547 1175 544 1200 541 1225 538 1250 536 1275 533 1300 531 1325 530 1350 528 1375 527 1400 526 1425 525 1450 524 1475 523 1500 522 1525 521 1550 519 1575 518 1600 517 1625 515 1650 513 1675 511 1700 509 1725 507 1750 505 1775 503 1800 501 1825 499 1850 498 1875 497 1900 497 1925 497 1950 497 1975 498 2000 500 L2000 1500Z"/><path d="M700 800C760 700 1010 690 980 640C950 595 720 620 740 575C756 545 850 548 846 526" fill="none" stroke="#FFF9EC" stroke-width="40" stroke-linecap="round"/><path d="M700 800C760 700 1010 690 980 640C950 595 720 620 740 575C756 545 850 548 846 526" fill="none" stroke="#D9B27C" stroke-width="3" stroke-dasharray="16 14"/></svg><svg class="l" data-h="0" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g transform="translate(480 683) scale(1.3)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#8F7350"/><g fill="#9FA972"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><g transform="translate(1290 683) scale(1.5)"><path d="M-4 4C-2 -14 -7 -20 -3 -34h7c-2 14 3 20 3 38z" fill="#8F7350"/><g fill="#9FA972"><circle cx="-16" cy="-42" r="19"/><circle cx="15" cy="-40" r="20"/><circle cx="0" cy="-57" r="21"/></g></g><path fill="#E0E4BE" d="M-400 1500 L-400 662 -375 662 -350 663 -325 665 -300 666 -275 669 -250 671 -225 674 -200 677 -175 680 -150 682 -125 685 -100 687 -75 689 -50 690 -25 691 0 691 25 691 50 691 75 689 100 688 125 687 150 685 175 683 200 682 225 681 250 680 275 679 300 678 325 678 350 678 375 677 400 677 425 677 450 676 475 676 500 675 525 673 550 671 575 669 600 667 625 664 650 662 675 659 700 657 725 655 750 653 775 652 800 651 825 651 850 652 875 652 900 654 925 656 950 658 975 660 1000 662 1025 664 1050 666 1075 668 1100 669 1125 671 1150 671 1175 672 1200 673 1225 673 1250 673 1275 673 1300 674 1325 675 1350 675 1375 677 1400 678 1425 680 1450 682 1475 684 1500 686 1525 688 1550 690 1575 691 1600 692 1625 693 1650 693 1675 692 1700 691 1725 689 1750 687 1775 685 1800 683 1825 680 1850 677 1875 675 1900 672 1925 670 1950 669 1975 667 2000 666 L2000 1500Z"/></svg></div></section>
-</main>
-
-<footer><div class="wrap">
-<p data-i18n="foot.p">جميع نتائج المشروع ناتجة عن بيئة عملية تجريبية (مجسّم ومحاكاة)، وليست من تطبيق على أرض الواقع.</p>
-<h2 data-i18n="src.h">المصادر</h2>
-<ul>
-<li><a href="https://www.cmu.edu/piper/news/archives/2012/october/smart-signals.html" data-i18n="src.1">جامعة كارنيغي ميلون، نتائج تجربة Surtrac (2012)</a></li>
-<li><a href="https://www.itskrs.its.dot.gov/2001-b00226" data-i18n="src.2">وزارة النقل الأمريكية، أولوية الطوارئ في دنفر</a></li>
-<li><a href="https://www.itskrs.its.dot.gov/2025-b01994" data-i18n="src.3">وزارة النقل الأمريكية، أولوية الطوارئ في مقاطعة سيمينول (2025)</a></li>
-<li><a href="https://alquds.com/ar/posts/235738" data-i18n="src.4">صحيفة القدس، إحصاءات الشرطة الفلسطينية لحوادث 2025</a></li>
-<li><a href="https://github.com/Mohammad-Abulibdeh/MASAR" data-i18n="src.5">تطبيق مسار، المستودع على GitHub</a></li>
-<li><a href="https://www.aljazeera.com/features/2018/1/10/the-paramedics-of-jerusalem" data-i18n="src.6">الجزيرة، بيانات الهلال الأحمر الفلسطيني عن تأخير الإسعاف (2018)</a></li>
-</ul></div></footer>
-
-<script>
-(function(){
-  const menu=document.getElementById('menu'),b=document.getElementById('burger');
-  b.onclick=()=>{menu.showModal();b.setAttribute('aria-expanded','true')};
-  document.getElementById('closeMenu').onclick=()=>menu.close();
-  menu.onclose=()=>b.setAttribute('aria-expanded','false');
-  menu.querySelectorAll('a').forEach(a=>a.onclick=()=>menu.close());
-  // بارالاكس: data-h طبقات المشاهد، data-p عناصر داخل الأقسام
-  const calm=matchMedia('(prefers-reduced-motion:reduce)'),bar=document.querySelector('.bar');
-  let items=[],queued=false;
-  function measure(){
-    items=[...document.querySelectorAll('[data-h],[data-p]')].map(el=>{
-      el.style.translate='';
-      const box=(el.dataset.h?el.closest('.scene'):el).getBoundingClientRect();
-      return {el,k:+(el.dataset.h||el.dataset.p),h:!!el.dataset.h,hero:!!el.closest('.hero'),top:box.top+scrollY,size:box.height};
-    });
-    paint();
-  }
-  function paint(){
-    queued=false; const y=scrollY,v=innerHeight; bar.classList.toggle('on',y>40);
-    if(calm.matches) return;
-    for(const i of items){
-      if(i.top>y+v*1.4||i.top+i.size<y-v*.4) continue;
-      const d=i.h?(i.hero?y*i.k:(y+v*.5-i.top-i.size*.5)*i.k):(i.top+i.size/2-y-v/2)*i.k;
-      i.el.style.translate='0 '+d.toFixed(1)+'px';
-    }
-  }
-  addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(paint)}},{passive:true});
-  addEventListener('resize',measure);addEventListener('load',measure);document.addEventListener('langchange',measure);measure();
-})();
-</script>
-
-<script src="js/en.js"></script>
-<script src="js/i18n.js"></script>
-<script src="js/controller.js"></script>
-<script src="js/simulator.js"></script>
-</body>
+    <!-- الترتيب مهم: en.js قبل i18n.js، و controller.js قبل simulator.js -->
+    <script src="js/page.js"></script>
+    <script src="js/en.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/controller.js"></script>
+    <script src="js/simulator.js"></script>
+  </body>
 </html>
